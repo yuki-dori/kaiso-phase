@@ -1,18 +1,20 @@
 [Rotary-7 FB]
-hood = 2
-body front = ALL
 body = 3
+body front = ALL
+hood = 2
+poplight_l, poplight_r = 2 # pop up lights
 driver = 1 # body paint
 passenger = 5 # body paint
 driver = 4 # interior fabric
 passenger = 0 # interior fabric
-poplight_l, poplight_r = 2 # pop up lights
+seat passenger, seat driver =  2 # seat fabric
 front bumper, rear bumper = ALL # bumpers
-front skid = ALL
 front bodykit, rear bodykit = ALL # bodykits
 side bodykit = ALL
+front skid = ALL
 grillupper = ALL
 grilllower = ALL
 passmolding, drivmolding = ALL # door moldings
 frontsidemolding = ALL
 rearsidemolding = ALL
+UMW - Mk1 V2 (y) R, UMW - Mk1 V2 (y) BackR, UMW - Mk1 V2 (y), UMW - Mk1 V2 (y) Back = 6 # wheel logo
