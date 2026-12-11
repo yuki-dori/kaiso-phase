@@ -69,12 +69,85 @@ details .g6{margin-top:6px}
 .out textarea{height:340px;resize:vertical}
 details.imp textarea{height:120px;margin:6px 0}
 @media(max-width:700px){.hd{grid-template-columns:auto 1fr auto}.v,.hm{display:none}.hl{padding:0 12px}.nm{font-size:18px}.kj{font-size:18px}.hc{padding:0 12px}.hc svg{height:26px}.sn{width:52px}.sec{grid-template-columns:1fr}.top{grid-template-columns:1fr 90px auto auto}}
+/* flush layout */
+.wrap{gap:12px;padding:12px 12px 32px}.main{gap:12px}
+.hc{border:0}
+.in{margin:0;padding:0;border:0}
+.bar{gap:0;margin:0;padding:8px}
+.bar button{margin:0 -1px -1px 0}.bar button:hover{position:relative;z-index:1}
+.in>details{margin:0;padding:8px;border:0;border-top:1px solid var(--ln)}
+.in>.stat{margin:0;padding:6px 8px}
+.in>button.pri{display:block;width:100%;border-width:1px 0 0}
+.row{gap:0;margin:0;padding:0;border:0;border-top:1px solid var(--ln)}
+#rows .row:first-child{border-top:0}
+.row::before{content:none}
+.top{grid-template-columns:auto 1fr 120px auto auto;gap:1px;background:var(--ln);border-bottom:1px solid var(--ln)}
+.top::before{content:counter(r,decimal-leading-zero);display:flex;align-items:center;padding:0 10px;background:var(--c3);color:#07080c;font:700 11px "Share Tech Mono",ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em}
+.top input,.top select,.top button{border:0;background:var(--bg)}
+.top button:hover{background:var(--in)}
+.row>.lin{padding:4px 8px;border-bottom:1px solid var(--ln)}
+.secs{border:0;border-bottom:1px solid var(--ln)}
+.sec{padding:6px 8px}.sec.off{border-bottom:0}
+.sec:not(.off):last-child{border-bottom:0}
+.g4,.g6{gap:1px;background:var(--ln);border:1px solid var(--ln)}
+.g4 input,.g6 input,.g6 select{border:0}
+.tint{gap:4px}
+.row details{border:0;padding:6px 8px}
+input:focus,select:focus,textarea:focus{outline:1px solid var(--c1);outline-offset:-1px;box-shadow:none}
+.out textarea{display:block;border:0;border-bottom:1px solid var(--ln)}
+details.imp textarea{display:block;margin:6px 0}
+@media(max-width:700px){.top{grid-template-columns:auto 1fr 90px auto auto}}
+/* v3: flush fields, sliders, mirrored corners, chevrons */
+.pn::before{left:auto;right:-2px;top:-2px;border:2px solid var(--c1);border-left:0;border-bottom:0}
+.pn::after{right:auto;left:-2px;bottom:-2px;border:2px solid var(--c1);border-right:0;border-top:0}
+.sec{gap:0;padding:0;align-items:stretch}
+.sec>label{display:flex;align-items:center;gap:6px;padding:6px 8px;border-right:1px solid var(--ln)}
+.sec.off>label{border-right:0}
+.sec .f{display:flex;min-width:0}
+.sec .f>input{flex:1;border:0}
+.sec .g4,.sec .mrg{display:grid;flex:1;border:0}
+.sec .tint{gap:0;align-items:stretch}
+.sec .tint input[type=color]{height:auto;width:42px;border:0;border-right:1px solid var(--ln)}
+.sec .tint .hex{border:0;width:110px;flex:none}
+.sec .tint .lin{display:flex;align-items:center;padding:0 8px}
+.mrg{grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1px;background:var(--ln)}
+.sl{display:flex;align-items:stretch;background:var(--bg)}
+.sl span{display:flex;align-items:center;min-width:58px;padding:0 8px;font:11px "Share Tech Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.sl input[type=range]{flex:1;margin:0 8px;width:auto}
+.sl input.num{flex:none;width:64px;border:0;border-left:1px solid var(--ln)}
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;border:0;padding:0;height:30px}
+input[type=range]:focus{outline:0}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--ln2)}
+input[type=range]::-moz-range-track{height:2px;background:var(--ln2)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-6px;background:var(--c1);border:0;border-radius:0}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;background:var(--c1);border:0;border-radius:0}
+input[type=range]:focus::-webkit-slider-thumb{box-shadow:0 0 10px var(--c1)}
+.row details{padding:0}.row summary{padding:6px 8px}
+details .g6{margin:0;border:0;border-top:1px solid var(--ln)}
+summary{list-style:none;display:flex;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";width:6px;height:6px;margin:0 12px 0 3px;border-right:2px solid var(--c1);border-bottom:2px solid var(--c1);transform:rotate(-45deg);transition:transform .15s}
+details[open]>summary::before{transform:rotate(45deg)}
+@media(max-width:700px){.sec>label{border-right:0;border-bottom:1px solid var(--ln)}.sec.off>label{border-bottom:0}}
+/* v4: themed color field, no grey leftovers in field grids */
+:root{color-scheme:dark}
+@media(prefers-color-scheme:light){:root:not([data-theme="dark"]){color-scheme:light}}
+:root[data-theme="light"]{color-scheme:light}
+input[type=color]{background:var(--bg);padding:4px;cursor:pointer}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+input[type=color]::-webkit-color-swatch{border:1px solid var(--ln2)}
+input[type=color]::-moz-color-swatch{border:1px solid var(--ln2)}
+.g4,.g6,.mrg,.sec .g4,.sec .mrg{display:flex;flex-wrap:wrap;gap:1px;background:var(--ln)}
+.g4>*,.g6>*{flex:1 1 150px;min-width:0}
+.sec .f.g4>input{flex:1 1 150px;min-width:0}
+.mrg>*{flex:1 1 250px;min-width:0}
+select{background:var(--bg)}
 </style>
 </head>
 <body>
 <div class="scan"></div>
 <header class="hd">
-<div class="hl"><span class="kj">改造</span><span class="nm">Kaisō Phase</span><span class="v">PBR APPLIER</span></div>
+<div class="hl"><span class="kj">改造</span><span class="nm">Kaisō Phase</span></div>
 <div class="hc"><svg viewBox="0 0 427.26 106.68" fill="currentColor" role="img" aria-label="Inertia Phase"><path d="M9.2,12.37S6.93,24.5.48,35.67l6.57,2.69s6.03-10.16,8.84-24.8l-6.69-1.19Z"/>
   <path d="M79.58,8.96l2.27-8.07-40.93-.06-2.33,8.01-4.96.06-1.19,4.42-.42-.96-3.58,1.25L31.9,0h-11.23L0,79.05l15.18-13.8,11.23-44.87v9.86l6.63-2.93-.36-11.47,3.94-.12-2.45,8.6,41.29.06,2.57-8.6h3.41l4.06-6.93-5.91.12ZM51.56,18.52h-5.62l.84-2.75h5.5l-.72,2.75ZM54.07,9.62h-5.74l.84-2.39h5.62l-.72,2.39ZM66.59,18.52h-5.71l1.02-2.75h5.62l-.93,2.75ZM69.19,9.62l-5.86-.12.9-2.27h5.62l-.66,2.39Z"/>
   <path d="M68.05,55.68l7.23-28.38h-42.24l-7.35,28.26h8.25s-.72,1.14-14.28,4.3l2.93,7.83s13.32-2.99,20.43-6.75l-2.63-5.2,12.67-.12-4.72,5.62,16.67,6.75,7.05-7.59-13.2-4.66,9.2-.06ZM43.26,32.86h19.36l-.78,2.15h-19.36l.78-2.15ZM41.46,40.03h19.12l-.72,2.45h-19.18l.78-2.45ZM38.78,49.89l.84-2.51h19.36l-.78,2.51h-19.42Z"/>
@@ -122,7 +195,7 @@ details.imp textarea{height:120px;margin:6px 0}
 <script>
 const $=s=>document.querySelector(s);
 let rows=[];
-const blank=()=>({prim:"",faces:"ALL",note:"",m:false,mat:"",t:false,base:"",normal:"",orm:"",emissive:"",ti:false,tint:"#FFFFFF",etint:"",brep:"",nrep:"",orep:"",erep:"",alpha:"",mode:""});
+const blank=()=>({prim:"",faces:"ALL",note:"",m:false,mat:"",t:false,base:"",normal:"",orm:"",emissive:"",ti:false,tint:"#FFFFFF",etint:"",mr:false,metallic:"",roughness:"",brep:"",nrep:"",orep:"",erep:"",alpha:"",mode:""});
 const UU=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const s2l=c=>c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4);
 const l2s=c=>c<=.0031308?c*12.92:1.055*Math.pow(c,1/2.4)-.055;
@@ -134,7 +207,7 @@ const esc=s=>String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g
 function parse(text){
   const vars={},out=[];
   const sub=v=>v&&v[0]=="$"?(vars[v.slice(1).toLowerCase()]||""):v;
-  const keys=["mat","base","normal","orm","emissive","tint","etint","brep","nrep","orep","erep","alpha","mode"];
+  const keys=["mat","base","normal","orm","emissive","tint","etint","brep","nrep","orep","erep","alpha","mode","metallic","roughness"];
   text.split(/\r?\n/).forEach(raw=>{
     const l=raw.trim(); if(!l||l[0]=="#")return;
     const f=l.split("|").map(x=>x.trim()), c=f[0].toUpperCase();
@@ -147,7 +220,7 @@ function parse(text){
     else if(c=="TINT"){set("tint",f[3]);set("etint",f[4])}
     else f.slice(3).forEach(cell=>{const i=cell.indexOf("=");if(i<1)return;const k=cell.slice(0,i).trim().toLowerCase();if(keys.includes(k))set(k,cell.slice(i+1).trim())});
     ["tint","etint"].forEach(k=>{if(r[k])r[k]=r[k][0]=="<"?toHex(vec(r[k])):r[k].toUpperCase()});
-    r.m=!!r.mat; r.t=!!(r.base||r.normal||r.orm||r.emissive); r.ti=r.tint!=="#FFFFFF"||/tint=/i.test(l);
+    r.m=!!r.mat; r.t=!!(r.base||r.normal||r.orm||r.emissive); r.ti=r.tint!=="#FFFFFF"||/tint=/i.test(l); r.mr=!!(r.metallic||r.roughness);
     out.push(r);
   });
   return out;
@@ -161,6 +234,8 @@ function gen(){
     if(r.m&&r.mat)c.push("mat="+r.mat);
     if(r.t)["base","normal","orm","emissive"].forEach(k=>r[k]&&c.push(k+"="+r[k]));
     if(r.ti&&r.tint)c.push("tint="+r.tint);
+    if(r.mr){const n=v=>{const x=parseFloat(String(v).replace(",","."));return isNaN(x)?"":String(Math.round(Math.min(1,Math.max(0,x))*1000)/1000)};
+      const mv=n(r.metallic),rv=n(r.roughness);if(mv!=="")c.push("metallic="+mv);if(rv!=="")c.push("roughness="+rv)}
     ["etint","brep","nrep","orep","erep","alpha","mode"].forEach(k=>r[k]&&c.push(k+"="+r[k]));
     if(!c.length)return;
     const head="PBR | "+r.prim.trim()+" | "+(r.faces.trim()||"ALL")+" | ";
@@ -183,6 +258,7 @@ function update(){
 function rowHTML(r,i){
   const t=(k,ph,cls="")=>`<input data-k="${k}" class="${cls}${cls=="u"&&r[k]&&!UU.test(r[k])?" bad":""}" value="${esc(r[k])}" placeholder="${ph}">`;
   const ck=k=>`<input type="checkbox" data-k="${k}"${r[k]?" checked":""}>`;
+  const sl=(k,n)=>`<div class="sl"><span>${n}</span><input type="range" min="0" max="1" step="0.01" data-k="${k}" value="${r[k]===""?0:esc(r[k])}"><input class="num" data-k="${k}" value="${esc(r[k])}" placeholder="0-1"></div>`;
   const fo=["ALL","0","1","2","3","4","5","6","7"];if(!fo.includes(r.faces))fo.push(r.faces);
   const fs=`<select data-k="faces" title="Face">${fo.map(f=>`<option${f==r.faces?" selected":""}>${esc(f)}</option>`).join("")}</select>`;
   return `<div class="row" data-i="${i}">
@@ -191,6 +267,7 @@ ${r.note?`<div class="lin">${esc(r.note)}</div>`:""}
 <div class="secs"><div class="sec${r.m?"":" off"}"><label>${ck("m")} PBR material</label><div class="f">${t("mat","Material UUID","u")}</div></div>
 <div class="sec${r.t?"":" off"}"><label>${ck("t")} Textures</label><div class="f g4">${t("base","Base color UUID","u")}${t("normal","Normal UUID","u")}${t("orm","ORM UUID","u")}${t("emissive","Emissive UUID","u")}</div></div>
 <div class="sec${r.ti?"":" off"}"><label>${ck("ti")} Tint</label><div class="f tint"><input type="color" data-k="tint" value="${/^#[0-9a-f]{6}$/i.test(r.tint)?r.tint.toLowerCase():"#ffffff"}"><input class="hex" data-k="tint" value="${esc(r.tint)}" placeholder="#RRGGBB"><span class="lin">${linOf(r.tint)}</span></div></div>
+<div class="sec${r.mr?"":" off"}"><label>${ck("mr")} Metal / Rough</label><div class="f mrg">${sl("metallic","Metal")}${sl("roughness","Rough")}</div></div>
 </div><details><summary>More: emissive tint, repeats, alpha</summary><div class="g6">${t("etint","Emissive tint #RRGGBB","hex")}${t("brep","Base repeats (200 or &lt;2,2,0&gt;)")}${t("nrep","Normal repeats")}${t("orep","ORM repeats")}${t("erep","Emissive repeats")}${t("alpha","Alpha (0.0 to 1.0)")}<select data-k="mode"><option value="">Alpha mode: unchanged</option>${["OPAQUE","MASK","BLEND"].map(m=>`<option${r.mode==m?" selected":""}>${m}</option>`).join("")}</select></div></details>
 </div>`;
 }
@@ -211,6 +288,10 @@ $("#rows").addEventListener("input",e=>{
       row.querySelectorAll('[data-k="tint"]').forEach(x=>{if(x!==el&&x.type=="color"&&/^#[0-9A-F]{6}$/.test(v))x.value=v.toLowerCase();else if(x!==el&&x.type!="color")x.value=v});
       row.querySelector(".lin").textContent=linOf(v);
       if(!r.ti){r.ti=true;const c=row.querySelector('[data-k="ti"]');c.checked=true;c.closest(".sec").classList.remove("off")}
+    }
+    if(k=="metallic"||k=="roughness"){
+      row.querySelectorAll('[data-k="'+k+'"]').forEach(x=>{if(x!==el&&v!==""&&!isNaN(parseFloat(v)))x.value=v});
+      if(!r.mr){r.mr=true;const c=row.querySelector('[data-k="mr"]');c.checked=true;c.closest(".sec").classList.remove("off")}
     }
     if(el.classList.contains("u"))el.classList.toggle("bad",v!==""&&!UU.test(v));
   }
@@ -290,7 +371,7 @@ async function loadCars(){
 loadCars();
 
 
-try{const s=localStorage.getItem("ipab");if(s)rows=JSON.parse(s)}catch(e){}
+try{const s=localStorage.getItem("ipab");if(s)rows=JSON.parse(s).map(r=>Object.assign(blank(),r))}catch(e){}
 if(!rows.length)rows=[blank()];
 render();
 </script>
