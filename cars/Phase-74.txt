@@ -1,15 +1,9 @@
 [Phase-74]
-body = ALL
-driver = 0
-passenger = 0
-wheel-cover-r = ALL
-wheel-cover-l = ALL
-wing = 0
-windows = 1
-steer-wheel = 2
-seat-driver = 2
-seat-passenger = 2
-WFR = 0
-WFL = 0
-WRR = 0
-WRL = 0
+body = ALL # main body
+driver, passenger = 0 # driver and passenger door
+wheel-cover-r, wheel-cover-l = ALL # wheel covers
+wing = 0 # back spoiler
+windows = 1 # window glass
+steer-wheel = 2 # steering-wheel
+seat-driver, seat-passenger = 2 # seats
+WFR, WFL, WRR, WRL = 0 # wheels
