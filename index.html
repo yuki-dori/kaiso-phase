@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>改造 Kaisō Phase</title>
+<meta name="claude:search" content="Cyberpunk-styled form tool called Kaiso Phase for building Second Life PBR applier notecards. Pick a car, edit rows of prim names with material, texture and tint options, then copy the generated notecard text. Similar to a config generator.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Rajdhani:wght@500;600;700&family=Noto+Sans+JP:wght@700&display=swap">
+<style>
+:root{--bg:#07080c;--pn:#0d0f15;--in:#0a0b10;--ln:#262a35;--ln2:#3a4050;--fg:#e8eaf0;--mut:#7d8393;--c1:#00f0ff;--c2:#ff2bd6;--c3:#fcee0a;--c4:#39ff88;--btn:#fff;--btf:#07080c;--bad:#ff4d5e;--grid:rgba(0,240,255,.035);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#eef0f4;--pn:#fff;--in:#f6f7fa;--ln:#c9ced8;--ln2:#9aa1b0;--fg:#12141a;--mut:#5b6272;--c1:#007a85;--c2:#b3008f;--c3:#c9b800;--c4:#0a7a3c;--btn:#12141a;--btf:#fff;--bad:#c0152a;--grid:rgba(0,0,0,.04)}}
+:root[data-theme="light"]{--bg:#eef0f4;--pn:#fff;--in:#f6f7fa;--ln:#c9ced8;--ln2:#9aa1b0;--fg:#12141a;--mut:#5b6272;--c1:#007a85;--c2:#b3008f;--c3:#c9b800;--c4:#0a7a3c;--btn:#12141a;--btf:#fff;--bad:#c0152a;--grid:rgba(0,0,0,.04)}
+:root[data-theme="dark"]{--bg:#07080c;--pn:#0d0f15;--in:#0a0b10;--ln:#262a35;--ln2:#3a4050;--fg:#e8eaf0;--mut:#7d8393;--c1:#00f0ff;--c2:#ff2bd6;--c3:#fcee0a;--c4:#39ff88;--btn:#fff;--btf:#07080c;--bad:#ff4d5e;--grid:rgba(0,240,255,.035)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{border-radius:0!important}
+body{margin:0;counter-reset:s;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:32px 32px;color:var(--fg);font:500 15px/1.45 Rajdhani,"Noto Sans JP",system-ui,sans-serif}
+.scan{position:fixed;inset:0;pointer-events:none;z-index:60;background:repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 1px,transparent 1px 3px)}
+.hd{display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;min-height:64px;background:var(--pn);border-bottom:1px solid var(--c1);box-shadow:0 8px 24px -14px var(--c1)}
+.hl{display:flex;align-items:center;gap:12px;padding:0 20px}
+.kj{font:700 24px "Noto Sans JP",sans-serif;color:var(--c2)}
+.nm{font:700 25px Rajdhani,sans-serif;letter-spacing:.04em;text-shadow:2px 0 var(--c2),-2px 0 var(--c1)}
+.v,.hm,.shd,button,label,summary,.stat,.lin{font-family:"Share Tech Mono",ui-monospace,Menlo,Consolas,monospace}
+.v{margin-left:auto;font-size:10px;letter-spacing:.2em;color:var(--mut)}
+.hc{display:flex;align-items:center;justify-content:center;padding:0 28px;border-left:1px solid var(--ln);border-right:1px solid var(--ln)}
+.hc svg{height:38px;width:auto;max-width:100%;color:var(--fg)}
+.hr{display:flex;justify-content:flex-end;align-items:stretch}
+.hm{display:flex;align-items:center;padding:0 16px;font-size:10px;line-height:1.4;letter-spacing:.2em;color:var(--mut);text-align:right}
+.sn{display:flex;align-items:center;justify-content:center;width:64px;background:var(--c1);color:var(--btf)}
+.sn svg{height:34px;width:auto}
+.wrap{max-width:1280px;margin:0 auto;padding:20px 16px 40px;display:grid;gap:16px}
+.pn{position:relative;border:1px solid var(--ln);background:var(--pn)}
+.pn::before,.pn::after{content:"";position:absolute;width:12px;height:12px;border:2px solid var(--c1);pointer-events:none}
+.pn::before{top:-2px;left:-2px;border-right:0;border-bottom:0}
+.pn::after{right:-2px;bottom:-2px;border-left:0;border-top:0}
+.shd{display:flex;align-items:center;gap:10px;height:34px;padding-right:12px;border-bottom:1px solid var(--ln);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mut)}
+.shd::before{counter-increment:s;content:counter(s,decimal-leading-zero);align-self:stretch;display:flex;align-items:center;padding:0 12px;background:var(--tg);color:var(--btf);font-weight:700}
+.shd b{font-weight:400;color:var(--fg)}.shd i{margin-left:auto;font-style:normal}
+.t1{--tg:var(--c1)}.t2{--tg:var(--c2)}.t3{--tg:var(--c3)}.t4{--tg:var(--c4)}
+.in{margin:12px;padding:12px;border:1px solid var(--ln);background:var(--in)}
+.bar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+button{font-size:12px;letter-spacing:.14em;text-transform:uppercase;border:1px solid var(--ln2);background:transparent;color:var(--fg);padding:8px 14px;cursor:pointer}
+button:hover{border-color:var(--c1);color:var(--c1)}
+button.pri{background:var(--btn);border-color:var(--btn);color:var(--btf);font-weight:700}
+button.pri:hover{background:var(--c1);border-color:var(--c1);color:var(--btf)}
+input,select,textarea{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--ln2);padding:6px 8px;width:100%;min-width:0;box-sizing:border-box}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--c1);box-shadow:0 0 0 1px var(--c1),0 0 12px -2px var(--c1)}
+input[type=checkbox]{width:auto;accent-color:var(--c1)}
+input[type=color]{width:42px;height:30px;padding:1px}
+input.u,input.hex,textarea{font-family:"Share Tech Mono",ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+input.bad{border-color:var(--bad)}
+.main{display:grid;gap:16px}
+@media(min-width:960px){.main{grid-template-columns:1.6fr 1fr}.out{position:sticky;top:12px;align-self:start}}
+#rows{counter-reset:r}
+.row{counter-increment:r;position:relative;display:grid;gap:8px;margin:0 0 10px;padding:30px 10px 10px;border:1px solid var(--ln);background:var(--pn)}
+.row::before{content:counter(r,decimal-leading-zero);position:absolute;top:0;left:0;padding:3px 10px;background:var(--c3);color:#07080c;font:700 11px "Share Tech Mono",monospace;letter-spacing:.12em}
+.top{display:grid;grid-template-columns:1fr 120px auto auto;gap:6px}
+.secs{display:flex;flex-wrap:wrap;border:1px solid var(--ln)}
+.sec{flex:1 1 100%;display:grid;grid-template-columns:130px 1fr;gap:8px;align-items:center;padding:8px;background:var(--in);border-bottom:1px solid var(--ln)}
+.sec.off{display:block;flex:1 1 0;border-bottom:0;border-right:1px solid var(--ln)}
+.sec.off:last-child{border-right:0}.sec.off .f{display:none}
+label{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.g4,.g6{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}
+.tint{display:flex;gap:6px;align-items:center}.tint .hex{width:100px}
+.lin,.stat{color:var(--mut);font-size:11px}.stat{margin:6px 0}
+details{border:1px solid var(--ln);padding:6px 8px;background:var(--in)}
+details.imp{margin-top:8px}
+summary{cursor:pointer;color:var(--mut);font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+details .g6{margin-top:6px}
+.out textarea{height:340px;resize:vertical}
+details.imp textarea{height:120px;margin:6px 0}
+@media(max-width:700px){.hd{grid-template-columns:auto 1fr auto}.v,.hm{display:none}.hl{padding:0 12px}.nm{font-size:18px}.kj{font-size:18px}.hc{padding:0 12px}.hc svg{height:26px}.sn{width:52px}.sec{grid-template-columns:1fr}.top{grid-template-columns:1fr 90px auto auto}}
+</style>
+</head>
+<body>
+<div class="scan"></div>
+<header class="hd">
+<div class="hl"><span class="kj">改造</span><span class="nm">Kaisō Phase</span><span class="v">PBR APPLIER</span></div>
+<div class="hc"><svg viewBox="0 0 427.26 106.68" fill="currentColor" role="img" aria-label="Inertia Phase"><path d="M9.2,12.37S6.93,24.5.48,35.67l6.57,2.69s6.03-10.16,8.84-24.8l-6.69-1.19Z"/>
+  <path d="M79.58,8.96l2.27-8.07-40.93-.06-2.33,8.01-4.96.06-1.19,4.42-.42-.96-3.58,1.25L31.9,0h-11.23L0,79.05l15.18-13.8,11.23-44.87v9.86l6.63-2.93-.36-11.47,3.94-.12-2.45,8.6,41.29.06,2.57-8.6h3.41l4.06-6.93-5.91.12ZM51.56,18.52h-5.62l.84-2.75h5.5l-.72,2.75ZM54.07,9.62h-5.74l.84-2.39h5.62l-.72,2.39ZM66.59,18.52h-5.71l1.02-2.75h5.62l-.93,2.75ZM69.19,9.62l-5.86-.12.9-2.27h5.62l-.66,2.39Z"/>
+  <path d="M68.05,55.68l7.23-28.38h-42.24l-7.35,28.26h8.25s-.72,1.14-14.28,4.3l2.93,7.83s13.32-2.99,20.43-6.75l-2.63-5.2,12.67-.12-4.72,5.62,16.67,6.75,7.05-7.59-13.2-4.66,9.2-.06ZM43.26,32.86h19.36l-.78,2.15h-19.36l.78-2.15ZM41.46,40.03h19.12l-.72,2.45h-19.18l.78-2.45ZM38.78,49.89l.84-2.51h19.36l-.78,2.51h-19.42Z"/>
+  <path d="M90.46,12.37s-3.47,13.74-9.02,23.48l6.87,2.69s7.05-13.26,8.78-25.09l-6.63-1.08Z"/>
+  <path d="M101.79,0l-17.48,66.56,11.56.36,12.82-48.4.45,9.23,3.05-1.79-1.25,2.06,9.23,3.32,5.11-9.14,6.72.27-2.78,10.4h-14.7l-2.96,10.31,14.7.18-2.96,11.56h-18.82l-2.96,10.58,48.22.09,2.78-10.49-16.58-.27,3.23-11.65,12.82.18,2.96-10.49h-13.44l2.87-10.49,14.34.09,2.96-10.58-14.79-.09L150.19,0h-12.1l-3.32,11.98-4.48-.18s2.33-5.11,2.87-7.26l-10.17-2.51s-5.15,13.53-6.77,16.49l-1.52-7.44-4.75,1.88L113.44,0h-11.65Z"/>
+  <polygon points="170.98 5.97 167.84 18.52 212.92 18.52 211.13 25.69 162.83 64.32 183.8 64.32 224.31 31.96 229.86 12.52 239.72 5.97 170.98 5.97"/>
+  <path d="M237.84,18.79s-1.43,6.54-2.87,11.02h17.21l-6.18,23.12h-19.72l-3.23,11.38h54.94l3.14-11.38-21.87.09,6.45-23.39,16.49.27,2.06-6.81,6-4.3h-52.43Z"/>
+  <polygon points="291.07 27.21 287.4 40.75 341.71 40.75 343.41 33.13 351.84 27.21 291.07 27.21"/>
+  <polygon points="353.36 5.89 349.68 18.79 384.37 18.79 327.64 64.32 348.16 64.32 374.69 43.35 389.92 64.32 409.28 64.32 386.52 33.58 405.7 18.79 398.17 18.79 401.58 5.89 353.36 5.89"/>
+  <polygon points="407.4 .87 403.64 14.13 411.61 14.13 415.65 .87 407.4 .87"/>
+  <polygon points="419.02 .87 415.25 14.13 423.23 14.13 427.26 .87 419.02 .87"/>
+  <polygon points="45.95 79.05 37.06 106.68 44.72 106.68 53.46 79.05 45.95 79.05"/>
+  <polygon points="179.59 79.05 170.7 106.68 178.36 106.68 187.1 79.05 179.59 79.05"/>
+  <polygon points="58.69 79.05 49.96 106.68 57.49 106.68 62.99 89.7 69.44 106.68 77.63 106.68 86.29 79.05 78.52 79.05 73.44 95.37 66.81 79.05 58.69 79.05"/>
+  <polygon points="91.55 79.05 82.82 106.68 106.78 106.68 108.69 100.87 92.38 100.87 94.12 95.37 108.69 95.37 110.37 89.93 95.85 89.93 97.4 84.68 113.59 84.68 115.51 79.05 91.55 79.05"/>
+  <polygon points="363.99 79.05 355.27 106.68 379.23 106.68 381.14 100.87 364.83 100.87 366.56 95.37 381.14 95.37 382.81 89.93 368.3 89.93 369.85 84.68 386.04 84.68 387.95 79.05 363.99 79.05"/>
+  <path d="M143.81,80.82c-1.88-1.86-4.75-1.78-4.75-1.78h-18.92l-9.14,27.63h7.95l2.87-9.01h5.91l2.39,9.01h8.54l-2.81-9.43s4.24-1.31,5.74-3.82c1.49-2.51,2.99-7.53,2.99-7.53,0,0,1.12-3.22-.77-5.08ZM136.45,86.69s-.93,2.87-1.52,4.03-2.39,1.11-2.39,1.11h-8.87l2.42-7.08s8.04-.09,9.32,0c1.28.09,1.05,1.94,1.05,1.94Z"/>
+  <polygon points="149.66 79.05 147.91 84.71 156.96 84.71 149.84 106.68 157.68 106.68 164.8 84.71 173.72 84.71 175.65 79.05 149.66 79.05"/>
+  <path d="M211.05,79.05h-10.49l-19.49,27.63h8.69l3.58-5.39h11.74l.58,5.39h8.16l-2.78-27.63ZM196.98,95.64l7.21-10.84.72,10.84h-7.93Z"/>
+  <path d="M319.2,79.05h-10.49l-19.49,27.63h8.69l3.58-5.39h11.74l.58,5.39h8.16l-2.78-27.63ZM305.13,95.64l7.21-10.84.72,10.84h-7.93Z"/>
+  <path d="M256.82,79.05c-5.8-.13-19.24,0-19.24,0l-8.9,27.63h7.65l2.75-8.53h11.17s6.63.18,8.9-4.66c2.27-4.84,2.93-9.14,2.93-9.14,0,0,.54-5.17-5.26-5.3ZM253.6,86.65s-.13,1.04-1.21,3.57c-1.08,2.52-3.17,2.37-3.17,2.37h-8.36l2.57-7.8s5.43-.1,7.99,0,2.18,1.86,2.18,1.86Z"/>
+  <polygon points="268.05 79.05 259.09 106.68 266.97 106.68 270.56 95.11 282.21 95.29 278.89 106.68 286.42 106.68 295.11 79.05 287.72 79.05 284.31 89.33 272.44 89.33 275.62 79.05 268.05 79.05"/>
+  <path d="M357.91,79.05h-17.21s-7.08-.54-9.5,5.75c0,0-1.12,2.67-1.57,5.42s.61,5.52,5.11,5.55,9.34,0,9.34,0c0,0,2.45-.25,1.64,2.05s-.9,2.93-3.47,3.02-15.71,0-15.71,0l-2.03,5.85h18.85s6.57.33,8.63-4.57,2.3-7.14,2.3-7.14c0,0,.81-5.05-4.72-5.08s-10.4,0-10.4,0c0,0-2.21-.03-1.22-2.21s1.46-2.81,3.55-2.9,14.49,0,14.49,0l1.91-5.74Z"/></svg></div>
+<div class="hr"><span class="hm">NOTECARD<br>BUILDER</span><span class="sn"><svg viewBox="0 0 249 256" fill="currentColor" role="img" aria-label="Snow"><path d="M19 0h39v1h-39zM63 0h169v1h-169zM18 1h214v25h-214zM19 26h33v1h-33zM56 26h83v1h-83zM144 26h87v1h-87zM108 27h29v13h-29zM0 40h249v24h-249zM43 74h18v1h-18zM76 74h18v1h-18zM152 74h18v1h-18zM187 74h18v1h-18zM42 75h53v18h-53zM151 75h55v18h-55zM43 93h13v1h-13zM81 93h13v1h-13zM152 93h13v1h-13zM191 93h14v1h-14zM43 104h15v1h-15zM63 104h31v1h-31zM152 104h32v1h-32zM189 104h16v1h-16zM0 64h28v49h-28zM220 64h29v49h-29zM43 105h52v18h-52zM151 105h55v18h-55zM43 123h16v1h-16zM72 123h22v1h-22zM152 123h16v1h-16zM184 123h21v1h-21zM108 64h29v66h-29zM205 138h14v1h-14zM26 139h196v24h-196zM27 163h29v1h-29zM192 163h30v16h-30zM35 179h187v24h-187zM192 203h30v16h-30zM24 219h198v25h-198zM25 244h18v1h-18zM192 244h30v12h-30z"/></svg></span></div>
+</header>
+<div class="wrap">
+<section class="pn"><div class="shd t2"><b>/ Cars</b><i>Prim lists</i></div><div class="in">
+<div class="bar" id="cars"></div>
+<div class="bar"><button id="catF">Load car files from disk…</button><input type="file" id="catFile" multiple accept=".txt,text/plain" hidden></div>
+<details class="imp"><summary>Car catalog: prim names and default faces</summary>
+<textarea id="cat" style="height:240px"></textarea>
+<button id="catA">Apply catalog</button> <button id="catC">Copy catalog</button>
+<div class="stat">One [Car name] section per car, then “prim = default face # optional note”. The same prim may appear twice with different faces. Changes here last until you reload; the car files on the server stay as they are.</div>
+</details>
+<details class="imp"><summary>Load from an existing notecard</summary>
+<textarea id="imp" placeholder="Paste notecard text here (SET, PBR, MAT, TEX, TINT lines)"></textarea>
+<button id="impR">Replace rows</button> <button id="impA">Append rows</button>
+</details>
+</div></section>
+<div class="main">
+<section class="pn"><div class="shd t3"><b>/ Rows</b><i>Prim · Face · PBR</i></div><div class="in"><div id="rows"></div><button class="pri" id="add">+ Add row</button></div></section>
+<section class="pn out"><div class="shd t4"><b>/ Notecard</b><i>skin</i></div><div class="in"><textarea id="out" readonly></textarea><div class="stat" id="stat"></div><button class="pri" id="copy">Copy notecard text</button> <span class="stat" id="msg"></span></div></section>
+</div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+let rows=[];
+const blank=()=>({prim:"",faces:"ALL",note:"",m:false,mat:"",t:false,base:"",normal:"",orm:"",emissive:"",ti:false,tint:"#FFFFFF",etint:"",brep:"",nrep:"",orep:"",erep:"",alpha:"",mode:""});
+const UU=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const s2l=c=>c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4);
+const l2s=c=>c<=.0031308?c*12.92:1.055*Math.pow(c,1/2.4)-.055;
+const vec=s=>s.replace(/[<>\s]/g,"").split(",").map(Number);
+const toHex=v=>"#"+v.map(x=>Math.round(Math.min(1,Math.max(0,l2s(x)))*255).toString(16).padStart(2,"0")).join("").toUpperCase();
+const linOf=h=>/^#[0-9a-f]{6}$/i.test(h)?"→ <"+[1,3,5].map(i=>s2l(parseInt(h.substr(i,2),16)/255).toFixed(3)).join(", ")+">":"";
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+
+function parse(text){
+  const vars={},out=[];
+  const sub=v=>v&&v[0]=="$"?(vars[v.slice(1).toLowerCase()]||""):v;
+  const keys=["mat","base","normal","orm","emissive","tint","etint","brep","nrep","orep","erep","alpha","mode"];
+  text.split(/\r?\n/).forEach(raw=>{
+    const l=raw.trim(); if(!l||l[0]=="#")return;
+    const f=l.split("|").map(x=>x.trim()), c=f[0].toUpperCase();
+    if(c=="SET"){vars[(f[1]||"").toLowerCase()]=f[2]||"";return}
+    if(!["PBR","MAT","TEX","TINT"].includes(c))return;
+    const r=blank(); r.prim=f[1]||""; r.faces=f[2]||"ALL";
+    const set=(k,v)=>{v=sub(v||""); if(v!=="")r[k]=v};
+    if(c=="MAT")set("mat",f[3]);
+    else if(c=="TEX"){set("base",f[3]);set("normal",f[4]);set("orm",f[5]);set("emissive",f[6])}
+    else if(c=="TINT"){set("tint",f[3]);set("etint",f[4])}
+    else f.slice(3).forEach(cell=>{const i=cell.indexOf("=");if(i<1)return;const k=cell.slice(0,i).trim().toLowerCase();if(keys.includes(k))set(k,cell.slice(i+1).trim())});
+    ["tint","etint"].forEach(k=>{if(r[k])r[k]=r[k][0]=="<"?toHex(vec(r[k])):r[k].toUpperCase()});
+    r.m=!!r.mat; r.t=!!(r.base||r.normal||r.orm||r.emissive); r.ti=r.tint!=="#FFFFFF"||/tint=/i.test(l);
+    out.push(r);
+  });
+  return out;
+}
+
+function gen(){
+  const L=[];
+  rows.forEach(r=>{
+    if(!r.prim.trim())return;
+    const c=[];
+    if(r.m&&r.mat)c.push("mat="+r.mat);
+    if(r.t)["base","normal","orm","emissive"].forEach(k=>r[k]&&c.push(k+"="+r[k]));
+    if(r.ti&&r.tint)c.push("tint="+r.tint);
+    ["etint","brep","nrep","orep","erep","alpha","mode"].forEach(k=>r[k]&&c.push(k+"="+r[k]));
+    if(!c.length)return;
+    const head="PBR | "+r.prim.trim()+" | "+(r.faces.trim()||"ALL")+" | ";
+    let cur=[];
+    const flush=()=>{if(cur.length)L.push(head+cur.join(" | "));cur=[]};
+    c.forEach(x=>{if(cur.length&&(head+cur.join(" | ")+" | "+x).length>240)flush();cur.push(x)});
+    flush();
+  });
+  return L;
+}
+
+function update(){
+  const L=gen();
+  $("#out").value="# Notecard name: skin\n# Order matters: lines run top to bottom\n"+L.join("\n");
+  const mx=L.reduce((a,x)=>Math.max(a,x.length),0);
+  $("#stat").textContent=L.length+" lines, longest "+mx+" characters"+(mx>250?" (too long, shorten it)":"");
+  try{localStorage.setItem("ipab",JSON.stringify(rows))}catch(e){}
+}
+
+function rowHTML(r,i){
+  const t=(k,ph,cls="")=>`<input data-k="${k}" class="${cls}${cls=="u"&&r[k]&&!UU.test(r[k])?" bad":""}" value="${esc(r[k])}" placeholder="${ph}">`;
+  const ck=k=>`<input type="checkbox" data-k="${k}"${r[k]?" checked":""}>`;
+  const fo=["ALL","0","1","2","3","4","5","6","7","8","9"];if(!fo.includes(r.faces))fo.push(r.faces);
+  const fs=`<select data-k="faces" title="Face">${fo.map(f=>`<option${f==r.faces?" selected":""}>${esc(f)}</option>`).join("")}</select>`;
+  return `<div class="row" data-i="${i}">
+<div class="top">${t("prim","Prim name(s), comma separated")}${fs}<button data-act="dup" title="Duplicate">⧉</button><button data-act="del" title="Delete">✕</button></div>
+${r.note?`<div class="lin">${esc(r.note)}</div>`:""}
+<div class="secs"><div class="sec${r.m?"":" off"}"><label>${ck("m")} PBR material</label><div class="f">${t("mat","Material UUID","u")}</div></div>
+<div class="sec${r.t?"":" off"}"><label>${ck("t")} Textures</label><div class="f g4">${t("base","Base color UUID","u")}${t("normal","Normal UUID","u")}${t("orm","ORM UUID","u")}${t("emissive","Emissive UUID","u")}</div></div>
+<div class="sec${r.ti?"":" off"}"><label>${ck("ti")} Tint</label><div class="f tint"><input type="color" data-k="tint" value="${/^#[0-9a-f]{6}$/i.test(r.tint)?r.tint.toLowerCase():"#ffffff"}"><input class="hex" data-k="tint" value="${esc(r.tint)}" placeholder="#RRGGBB"><span class="lin">${linOf(r.tint)}</span></div></div>
+</div><details><summary>More: emissive tint, repeats, alpha</summary><div class="g6">${t("etint","Emissive tint #RRGGBB","hex")}${t("brep","Base repeats (200 or &lt;2,2,0&gt;)")}${t("nrep","Normal repeats")}${t("orep","ORM repeats")}${t("erep","Emissive repeats")}${t("alpha","Alpha (0.0 to 1.0)")}<select data-k="mode"><option value="">Alpha mode: unchanged</option>${["OPAQUE","MASK","BLEND"].map(m=>`<option${r.mode==m?" selected":""}>${m}</option>`).join("")}</select></div></details>
+</div>`;
+}
+
+function render(){
+  $("#rows").innerHTML=rows.map(rowHTML).join("");
+  update();
+}
+
+$("#rows").addEventListener("input",e=>{
+  const el=e.target,row=el.closest(".row"); if(!row||!el.dataset.k)return;
+  const r=rows[+row.dataset.i],k=el.dataset.k;
+  if(el.type=="checkbox"){r[k]=el.checked;el.closest(".sec").classList.toggle("off",!el.checked)}
+  else{
+    let v=el.value; if(k=="tint"||k=="etint")v=v.toUpperCase();
+    r[k]=v;
+    if(k=="tint"){
+      row.querySelectorAll('[data-k="tint"]').forEach(x=>{if(x!==el&&x.type=="color"&&/^#[0-9A-F]{6}$/.test(v))x.value=v.toLowerCase();else if(x!==el&&x.type!="color")x.value=v});
+      row.querySelector(".lin").textContent=linOf(v);
+      if(!r.ti){r.ti=true;const c=row.querySelector('[data-k="ti"]');c.checked=true;c.closest(".sec").classList.remove("off")}
+    }
+    if(el.classList.contains("u"))el.classList.toggle("bad",v!==""&&!UU.test(v));
+  }
+  update();
+});
+$("#rows").addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b)return;
+  const i=+b.closest(".row").dataset.i;
+  if(b.dataset.act=="del")rows.splice(i,1);
+  if(b.dataset.act=="dup")rows.splice(i+1,0,JSON.parse(JSON.stringify(rows[i])));
+  render();
+});
+$("#add").onclick=()=>{rows.push(blank());render();const p=document.querySelectorAll('.row [data-k="prim"]');p[p.length-1].focus()};
+$("#impR").onclick=()=>{rows=parse($("#imp").value);render()};
+$("#impA").onclick=()=>{rows=rows.concat(parse($("#imp").value));render()};
+$("#copy").onclick=async()=>{
+  const t=$("#out");
+  try{await navigator.clipboard.writeText(t.value)}catch(e){t.select();document.execCommand("copy")}
+  $("#msg").textContent="Copied";setTimeout(()=>$("#msg").textContent="",1500);
+};
+
+const CAT0="";
+function parseCat(t){const c={};let cur=null;
+  t.split(/\r?\n/).forEach(raw=>{const l=raw.trim();if(!l)return;
+    const m=l.match(/^\[(.+)\]$/);if(m){cur=c[m[1].trim()]=[];return}
+    const i=l.indexOf("=");if(i<1||!cur)return;
+    const [f,...n]=l.slice(i+1).split("#");
+    cur.push({prim:l.slice(0,i).trim(),faces:(f.trim()||"ALL").toUpperCase(),note:n.join("#").trim()});
+  });
+  return c;
+}
+let cat={};
+function setCat(t,save){
+  cat=parseCat(t);$("#cat").value=t;
+  if(save)try{localStorage.setItem("ipcat",t)}catch(e){}
+  const cb=$("#cars");cb.innerHTML="";
+  Object.keys(cat).forEach(n=>{const b=document.createElement("button");b.textContent=n;b.onclick=()=>{rows=cat[n].map(x=>Object.assign(blank(),x));render()};cb.appendChild(b)});
+  const eb=document.createElement("button");eb.textContent="Start empty";eb.onclick=()=>{rows=[blank()];render()};cb.appendChild(eb);
+}
+function catToText(){return Object.keys(cat).map(n=>"["+n+"]\n"+cat[n].map(x=>x.prim+" = "+x.faces+(x.note?" # "+x.note:"")).join("\n")).join("\n\n")}
+$("#catF").onclick=()=>$("#catFile").click();
+$("#catFile").onchange=async e=>{
+  const add={};
+  for(const f of e.target.files){
+    let t=(await f.text()).trim();
+    if(!/^\[/.test(t))t="["+f.name.replace(/\.[^.]+$/,"").replace(/_/g," ")+"]\n"+t;
+    Object.assign(add,parseCat(t));
+  }
+  Object.assign(cat,add);
+  setCat(catToText(),false);
+  e.target.value="";
+};
+$("#catA").onclick=()=>setCat($("#cat").value,false);
+$("#catC").onclick=async()=>{const t=$("#cat");try{await navigator.clipboard.writeText(t.value)}catch(e){t.select();document.execCommand("copy")}};
+async function getText(u){
+  const r=await fetch(u,{cache:"no-cache"});
+  if(!r.ok)throw new Error(new URL(u,location.href).href+" (HTTP "+r.status+")");
+  const t=(await r.text()).trim();
+  if(/^</.test(t))throw new Error(new URL(u,location.href).href+" (answered with a web page, not a text file)");
+  return t;
+}
+async function loadCars(){
+  try{
+    const idx=await getText("cars/index.txt");
+    const files=idx.split(/\r?\n/).map(x=>x.trim()).filter(x=>x&&x[0]!="#");
+    const fails=[];
+    const parts=await Promise.all(files.map(async f=>{
+      try{
+        const t=await getText("cars/"+encodeURIComponent(f));
+        return /^\[/.test(t)?t:"["+f.replace(/\.[^.]+$/,"").replace(/_/g," ")+"]\n"+t;
+      }catch(e){fails.push(e.message);return ""}
+    }));
+    setCat(parts.filter(Boolean).join("\n\n"),false);
+    if(fails.length){const d=document.createElement("div");d.className="lin";d.textContent="Could not load: "+fails.join(", ");$("#cars").appendChild(d)}
+  }catch(e){$("#cars").textContent="Could not load the car list: "+e.message}
+}
+loadCars();
+
+
+try{const s=localStorage.getItem("ipab");if(s)rows=JSON.parse(s)}catch(e){}
+if(!rows.length)rows=[blank()];
+render();
+</script>
+</body>
+</html>
