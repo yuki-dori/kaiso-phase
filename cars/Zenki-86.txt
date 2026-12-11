@@ -1,10 +1,7 @@
 [Zenki-86]
-body = 1
-bumper = 5
-bumperback = 2
-trunk = 0
-driver = 3
-passenger = 3
-popupR = 1
-popupL = 1
-hood = 1
+body = 1 # main-body
+bumper = 5 # bumper front
+bumperback = 2 # bumper back
+trunk = 0 # trunk
+driver, passenger = 3 # doors
+popupR, popupL, hood = 1 # pop up lights and hood
