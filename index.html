@@ -173,6 +173,26 @@ input[type=checkbox]:checked{background-image:linear-gradient(var(--c1),var(--c1
 .prt button{padding:0}.prt input:disabled{opacity:.35}
 @media(max-width:700px){.prt{grid-template-columns:96px 1fr var(--h)}.prt input[data-k=pos],.prt input[data-k=rot]{grid-column:1/-1}}
 .prt:last-child{border-bottom:1px solid var(--ln)}
+/* v9: groups */
+:root{--c5:#ff8a00}
+@media(prefers-color-scheme:light){:root:not([data-theme="dark"]){--c5:#b35a00}}
+:root[data-theme="light"]{--c5:#b35a00}
+.row.grp{counter-increment:none}
+.top::before{content:none}
+.top .no{display:flex;align-items:center;padding:0 10px;background:var(--gc,var(--c3));color:#07080c;font:700 11px "Share Tech Mono",ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em;cursor:grab}
+.row:not(.grp) .top .no::before{content:counter(r,decimal-leading-zero)}
+.row.grp .top .no{cursor:default}
+.row[data-g],.row.grp{box-shadow:inset 3px 0 0 var(--gc)}
+.row.grp .top input[data-k=name]{color:var(--gc);font-weight:700}
+.zone{display:none;padding:8px;border-bottom:1px dashed var(--ln2);color:var(--mut);font:11px "Share Tech Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}
+#rows.dragging .zone{display:block}
+.over{outline:1px dashed var(--c1);outline-offset:-1px}
+.sec.off.inh>label::after{content:"= group";margin-left:8px;color:var(--mut);font-size:10px;letter-spacing:.08em}
+/* v10: add buttons side by side, collapsible groups */
+.two{display:flex;gap:2px;border-top:1px solid var(--ln)}
+.two button.pri{flex:1;display:block;border:0}
+.row.grp .top .no{cursor:pointer}
+.cnt{display:flex;align-items:center;padding:0 10px;background:var(--bg);color:var(--mut);font:11px "Share Tech Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}
 </style>
 </head>
 <body>
@@ -208,10 +228,11 @@ input[type=checkbox]:checked{background-image:linear-gradient(var(--c1),var(--c1
 <section class="pn"><div class="shd t1"><b>/ Cars</b><i>Prim lists</i></div><div class="in">
 <div class="bar" id="cars"></div>
 <div class="bar"><button id="catF">Load car files from disk…</button><input type="file" id="catFile" multiple accept=".txt,text/plain" hidden></div>
+<div class="bar"><input id="carName" placeholder="Car name" style="width:180px"><button id="carCopy">Copy as car file</button><button id="carSave">Download car file</button><button id="prjSave">Save project</button><button id="prjLoad">Load project…</button><input type="file" id="prjFile" accept=".json,application/json" hidden></div>
 <details class="imp"><summary>Car catalog: prim names and default faces</summary>
 <textarea id="cat" style="height:240px"></textarea>
 <button id="catA">Apply catalog</button> <button id="catC">Copy catalog</button>
-<div class="stat">One [Car name] section per car, then “prim = default face # optional note”. The same prim may appear twice with different faces. Changes here last until you reload; the car files on the server stay as they are.</div>
+<div class="stat">One [Car name] section per car, then “prim = default face # optional note”. The same prim may appear twice with different faces. A line “@ Group name” starts a group, the lines after it belong to it. Changes here last until you reload; the car files on the server stay as they are.</div>
 </details>
 <details class="imp"><summary>Import from an existing notecard or script</summary>
 <textarea id="imp" placeholder="Paste a notecard, an old applier script, or a livery script made by this tool"></textarea>
@@ -229,18 +250,31 @@ input[type=checkbox]:checked{background-image:linear-gradient(var(--c1),var(--c1
 </details>
 </div></section>
 <div class="main">
-<section class="pn"><div class="shd t3"><b>/ Livery</b><i>Prim · Face · PBR</i></div><div class="in"><div id="rows"></div><button class="pri" id="add">+ Add row</button></div></section>
+<section class="pn"><div class="shd t3"><b>/ Livery</b><i>Prim · Face · PBR</i></div><div class="in"><div id="rows"></div><div class="two"><button class="pri" id="add">+ Add row</button><button class="pri" id="addG">+ Add group</button></div></div></section>
 <section class="pn out"><div class="shd t4"><b>/ Notecard</b><i>skin</i></div><div class="in"><div class="bar"><button id="mSc" class="on">Script</button><button id="mTn">Tint notecard</button><button id="mNc">Notecard</button></div><textarea id="out" readonly></textarea><div class="stat" id="modeinfo"></div><div class="stat" id="stat"></div><button class="pri" id="copy">Copy script text</button> <span class="stat" id="msg"></span></div></section>
 </div>
 </div>
 <script>
 const $=s=>document.querySelector(s);
 let rows=[];
+let groups=[];
+const GC=["--c1","--c2","--c4","--c5"];
 let outMode="sc";
 const TPL="// =========================\n// [IP] LIVERY SCRIPT by Inertia Phase\n// =========================\n// Holds the parts, UUIDs, settings and default colors of one livery, so it works on its own.\n// Build: parts v5. Set DEBUG = TRUE to see every line as it runs.\n// An optional notecard named \"skin\" is read afterwards and overrides whatever it contains.\n// 1. Name this script \"[IP] reader\" and set it to NO-MODIFY before you give it away.\n// 2. Put it in the applier box (add the notecard \"skin\" next to it if customers should retint).\n//    Parts for LINK lines go into the box as objects, exactly as they were before linking.\n// Do not share this text: it contains your UUIDs.\n\ninteger START_KEY     = 7731;    // must match START_KEY in the loader\ninteger TEST_ANYWHERE = FALSE;   // TRUE = also run when saved or dropped in by hand (testing only!)\n\nstring  NOTE       = \"skin\";\ninteger CLEAN_NOTE = TRUE;       // delete the notecard from the car when done\ninteger CLEAN_SELF = TRUE;       // remove this script from the car when done\ninteger DEBUG      = FALSE;\ninteger PARTS_NO_PHYSICS = TRUE;   // linked parts get physics shape type None\ninteger USE_NUMBERS = @@NUMS@@;       // set by the tool: TRUE only if the data uses #link numbers\n\nlist DATA = [\n@@DATA@@\n];\n\nkey     gQuery;\ninteger gLine;\ninteger gBusy;\ninteger gArmed;\ninteger gDone;\ninteger gOk;\ninteger gErr;\ninteger gIdx;    // next DATA line\nlist    gVars;\n\n\nstring Trim(string s)\n{\n    return llStringTrim(s, STRING_TRIM);\n}\n\n\nSetVar(string name, string value)\n{\n    name = llToLower(Trim(name));\n\n    integer n = llGetListLength(gVars);\n    integer i;\n    for(i = 0; i < n; i += 2)\n    {\n        if(llList2String(gVars, i) == name)\n        {\n            gVars = llListReplaceList(gVars, [value], i + 1, i + 1);\n            return;\n        }\n    }\n    gVars += [name, value];\n}\n\n\nstring Subst(string s)\n{\n    if(llGetSubString(s, 0, 0) != \"$\")\n        return s;\n\n    string name = llToLower(llGetSubString(s, 1, -1));\n    integer n = llGetListLength(gVars);\n    integer i;\n    for(i = 0; i < n; i += 2)\n    {\n        if(llList2String(gVars, i) == name)\n            return llList2String(gVars, i + 1);\n    }\n\n    llOwnerSay(\"Unknown variable: \" + s);\n    ++gErr;\n    return \"\";\n}\n\n\nfloat SrgbToLinear(float c)\n{\n    if(c <= 0.04045)\n        return c / 12.92;\n    return llPow((c + 0.055) / 1.055, 2.4);\n}\n\n\nfloat HexByte(string s)\n{\n    return (float)((integer)(\"0x\" + s)) / 255.0;\n}\n\n\nvector ParseColor(string s)\n{\n    s = Trim(s);\n\n    if(llGetSubString(s, 0, 0) == \"#\" && llStringLength(s) == 7)\n    {\n        float r = HexByte(llGetSubString(s, 1, 2));\n        float g = HexByte(llGetSubString(s, 3, 4));\n        float b = HexByte(llGetSubString(s, 5, 6));\n        return <SrgbToLinear(r), SrgbToLinear(g), SrgbToLinear(b)>;\n    }\n    return (vector)s;\n}\n\n\nvector ParseRepeat(string s)\n{\n    s = Trim(s);\n    if(llSubStringIndex(s, \"<\") == -1)\n        return <(float)s, (float)s, 0.0>;\n    return (vector)s;\n}\n\n\ninteger ModeValue(string m)\n{\n    m = llToUpper(Trim(m));\n    if(m == \"MASK\")  return PRIM_GLTF_ALPHA_MODE_MASK;\n    if(m == \"BLEND\") return PRIM_GLTF_ALPHA_MODE_BLEND;\n    return PRIM_GLTF_ALPHA_MODE_OPAQUE;\n}\n\n\nlist FindLinks(string primName)\n{\n    list result = [];\n    integer count = llGetNumberOfPrims();\n    primName = llToLower(Trim(primName));\n\n    // \"#12\" = current link number 12\n    if(USE_NUMBERS && llGetSubString(primName, 0, 0) == \"#\")\n    {\n        integer num = (integer)llGetSubString(primName, 1, -1);\n        if(num >= 1 && num <= count)\n            result += [num];\n        return result;\n    }\n\n    integer i;\n    for(i = 1; i <= count; ++i)\n    {\n        if(llToLower(Trim(llGetLinkName(i))) == primName)\n            result += [i];\n    }\n    return result;\n}\n\n\nlist ParseFaceTokens(string s)\n{\n    s = llToUpper(Trim(s));\n    if(s == \"\" || s == \"ALL\")\n        return [ALL_SIDES];\n\n    list parts = llParseString2List(s, [\",\"], []);\n    list r = [];\n    integer n = llGetListLength(parts);\n    integer i;\n    for(i = 0; i < n; ++i)\n    {\n        string p = Trim(llList2String(parts, i));\n        if(p == \"ALL\")\n            r += [ALL_SIDES];\n        else\n            r += [(integer)p];\n    }\n    return r;\n}\n\n\nlist ExpandFaces(integer link, list tokens)\n{\n    list r = [];\n    integer n = llGetListLength(tokens);\n    integer i;\n    for(i = 0; i < n; ++i)\n    {\n        integer t = llList2Integer(tokens, i);\n        if(t == ALL_SIDES)\n        {\n            integer sides = llGetLinkNumberOfSides(link);\n            integer k;\n            for(k = 0; k < sides; ++k)\n                r += [k];\n        }\n        else\n            r += [t];\n    }\n    return r;\n}\n\n\nfloat Clamp01(float f)\n{\n    if(f < 0.0) return 0.0;\n    if(f > 1.0) return 1.0;\n    return f;\n}\n\n\n// Changes only the fields that are given, everything else stays as it is\nApplyPBR(\n    integer link, integer fc,\n    string sMat,\n    string sBase, string sNorm, string sOrm, string sEmi,\n    string sTint, string sEtint,\n    string sBrep, string sNrep, string sOrep, string sErep,\n    string sAlpha, string sMode,\n    string sMet, string sRough\n)\n{\n    list c;\n\n    if(sMat != \"\")\n        llSetLinkRenderMaterial(link, sMat, fc);\n\n    if(sBase != \"\" || sTint != \"\" || sBrep != \"\" || sAlpha != \"\" || sMode != \"\")\n    {\n        c = llGetLinkPrimitiveParams(link, [PRIM_GLTF_BASE_COLOR, fc]);\n        if(sBase  != \"\") c = llListReplaceList(c, [sBase],                0, 0);\n        if(sBrep  != \"\") c = llListReplaceList(c, [ParseRepeat(sBrep)],   1, 1);\n        if(sTint  != \"\") c = llListReplaceList(c, [ParseColor(sTint)],    4, 4);\n        if(sAlpha != \"\") c = llListReplaceList(c, [(float)sAlpha],        5, 5);\n        if(sMode  != \"\") c = llListReplaceList(c, [ModeValue(sMode)],     6, 6);\n        llSetLinkPrimitiveParamsFast(link, [PRIM_GLTF_BASE_COLOR, fc] + c);\n    }\n\n    if(sNorm != \"\" || sNrep != \"\")\n    {\n        c = llGetLinkPrimitiveParams(link, [PRIM_GLTF_NORMAL, fc]);\n        if(sNorm != \"\") c = llListReplaceList(c, [sNorm],              0, 0);\n        if(sNrep != \"\") c = llListReplaceList(c, [ParseRepeat(sNrep)], 1, 1);\n        llSetLinkPrimitiveParamsFast(link, [PRIM_GLTF_NORMAL, fc] + c);\n    }\n\n    if(sOrm != \"\" || sOrep != \"\" || sMet != \"\" || sRough != \"\")\n    {\n        c = llGetLinkPrimitiveParams(link, [PRIM_GLTF_METALLIC_ROUGHNESS, fc]);\n        if(sOrm  != \"\") c = llListReplaceList(c, [sOrm],               0, 0);\n        if(sOrep != \"\") c = llListReplaceList(c, [ParseRepeat(sOrep)], 1, 1);\n        if(sMet != \"\")   c = llListReplaceList(c, [Clamp01((float)sMet)],   4, 4);\n        if(sRough != \"\") c = llListReplaceList(c, [Clamp01((float)sRough)], 5, 5);\n        llSetLinkPrimitiveParamsFast(link, [PRIM_GLTF_METALLIC_ROUGHNESS, fc] + c);\n    }\n\n    if(sEmi != \"\" || sEtint != \"\" || sErep != \"\")\n    {\n        c = llGetLinkPrimitiveParams(link, [PRIM_GLTF_EMISSIVE, fc]);\n        if(sEmi   != \"\") c = llListReplaceList(c, [sEmi],                0, 0);\n        if(sErep  != \"\") c = llListReplaceList(c, [ParseRepeat(sErep)],  1, 1);\n        if(sEtint != \"\") c = llListReplaceList(c, [ParseColor(sEtint)],  4, 4);\n        llSetLinkPrimitiveParamsFast(link, [PRIM_GLTF_EMISSIVE, fc] + c);\n    }\n}\n\n\nDumpFace(integer link, integer fc)\n{\n    string p = llGetLinkName(link) + \" face \" + (string)fc;\n    llOwnerSay(p + \" BASE: \"     + llDumpList2String(llGetLinkPrimitiveParams(link, [PRIM_GLTF_BASE_COLOR, fc]), \" | \"));\n    llOwnerSay(p + \" NORMAL: \"   + llDumpList2String(llGetLinkPrimitiveParams(link, [PRIM_GLTF_NORMAL, fc]), \" | \"));\n    llOwnerSay(p + \" ORM: \"      + llDumpList2String(llGetLinkPrimitiveParams(link, [PRIM_GLTF_METALLIC_ROUGHNESS, fc]), \" | \"));\n    llOwnerSay(p + \" EMISSIVE: \" + llDumpList2String(llGetLinkPrimitiveParams(link, [PRIM_GLTF_EMISSIVE, fc]), \" | \"));\n}\n\n\n// ---------- linking parts ----------\ninteger gBefore;  // prim count before a part is linked\ninteger gTries;   // how often the result of a link was checked\ninteger gPerm;    // PERMISSION_CHANGE_LINKS granted\ninteger gWait;    // TRUE while a LINK waits for its part\ninteger gStep;    // 1 = waiting for permission, 2 = waiting for the rez, 3 = rezzed, link soon\nstring  gPend;    // line to run again once the permission is granted\nstring  gPart;\nkey     gRezKey;\nlist    gParts;   // part names used, removed from the inventory at the end\n\n\ninteger NeedPerm(string raw)\n{\n    if(gPerm)\n        return TRUE;\n\n    gPend = raw;\n    gWait = TRUE;\n    gStep = 1;\n    llRequestPermissions(llGetOwner(), PERMISSION_CHANGE_LINKS);\n    llSetTimerEvent(60.0);\n    return FALSE;\n}\n\n\nLinkPart(string name, vector pos, rotation rot)\n{\n    if(llGetInventoryType(name) != INVENTORY_OBJECT)\n    {\n        llOwnerSay(\"Part not in inventory: \" + name);\n        ++gErr;\n        return;\n    }\n\n    // pos and rot are relative to the root prim, rez directly at the final place\n    vector wp = llGetRootPosition() + pos * llGetRootRotation();\n\n    if(llVecDist(wp, llGetPos()) > 9.5)\n        llOwnerSay(\"Warning: \" + name + \" is about 10 m or more from the root, it may not rez in the right place.\");\n\n    gPart = name;\n    gParts += [name];\n    gWait = TRUE;\n    gStep = 2;\n    llRezObject(name, wp, ZERO_VECTOR, rot * llGetRootRotation(), 0);\n    llSetTimerEvent(10.0);\n}\n\n\nUnlinkPart(string name)\n{\n    list ls = FindLinks(name);\n    integer i = llGetListLength(ls);\n\n    if(i == 0)\n    {\n        llOwnerSay(\"Not linked: \" + name);\n        ++gErr;\n        return;\n    }\n\n    // highest number first, so the numbers of the others do not change while breaking\n    while(--i >= 0)\n    {\n        integer ln = llList2Integer(ls, i);\n        string  nm = llGetLinkName(ln);\n\n        if(ln > 1)\n        {\n            vector lp = llList2Vector(llGetLinkPrimitiveParams(ln, [PRIM_POS_LOCAL]), 0);\n            llSetLinkPrimitiveParamsFast(ln, [PRIM_POS_LOCAL, lp + <0.0, 0.0, 2.5>, PRIM_COLOR, ALL_SIDES, <1.0, 0.0, 0.0>, 1.0]);\n            integer sides = llGetLinkNumberOfSides(ln);\n            integer fc;\n            for(fc = 0; fc < sides; ++fc)\n            {\n                list c = llGetLinkPrimitiveParams(ln, [PRIM_GLTF_BASE_COLOR, fc]);\n                c = llListReplaceList(c, [<1.0, 0.0, 0.0>], 4, 4);\n                c = llListReplaceList(c, [1.0], 5, 5);\n                c = llListReplaceList(c, [PRIM_GLTF_ALPHA_MODE_OPAQUE], 6, 6);\n                llSetLinkPrimitiveParamsFast(ln, [PRIM_GLTF_BASE_COLOR, fc] + c);\n            }\n            llBreakLink(ln);\n            llOwnerSay(\"Unlinked link \" + (string)ln + \" = \" + nm + \" (lifted +2.5m, tinted red, alpha 1.0; please pick it up).\");\n        }\n        else\n            llOwnerSay(\"Will not unlink the root: \" + nm);\n    }\n}\n\n\nFinishLink(integer after, list byName)\n{\n    // the part's root prim keeps its key, so it is found wherever it landed in the link order\n    list targets = byName;\n    integer total = llGetObjectPrimCount(llGetKey());\n    integer j;\n    for(j = 1; j <= total; ++j)\n    {\n        if(llGetLinkKey(j) == gRezKey && llListFindList(targets, [j]) == -1)\n            targets += [j];\n    }\n\n    string info = \"\";\n\n    if(PARTS_NO_PHYSICS)\n    {\n        integer bad = 0;\n        integer i;\n        for(i = 0; i < llGetListLength(targets); ++i)\n        {\n            integer t = llList2Integer(targets, i);\n            if(t > 1)\n            {\n                llSetLinkPrimitiveParamsFast(t, [PRIM_PHYSICS_SHAPE_TYPE, PRIM_PHYSICS_SHAPE_NONE]);\n                if(llList2Integer(llGetLinkPrimitiveParams(t, [PRIM_PHYSICS_SHAPE_TYPE]), 0) != PRIM_PHYSICS_SHAPE_NONE)\n                    ++bad;\n            }\n        }\n\n        if(bad)\n            info = \", physics shape could NOT be set to None on \" + (string)bad + \" prim(s)\";\n        else\n            info = \", physics shape: None\";\n    }\n\n    llOwnerSay(\"Linked: \" + gPart + \" (at link \" + llDumpList2String(targets, \", \") + \" of \" + (string)after + info + \")\");\n    ++gOk;\n}\n\n\nLinkTick()\n{\n    llSetTimerEvent(0.0);\n\n    if(gStep == 3)\n    {\n        gBefore = llGetObjectPrimCount(llGetKey());\n        gTries  = 0;\n        llCreateLink(gRezKey, TRUE);\n        gStep = 4;\n        llSetTimerEvent(0.5);\n        return;\n    }\n    else if(gStep == 4)\n    {\n        // linking takes a moment, look again every half second for up to 10 seconds\n        integer after = llGetObjectPrimCount(llGetKey());\n        list byName = FindLinks(gPart);\n\n        if(after > gBefore || llGetListLength(byName) > 0)\n        {\n            FinishLink(after, byName);\n        }\n        else if(++gTries < 20)\n        {\n            llSetTimerEvent(0.5);\n            return;\n        }\n        else\n        {\n            llOwnerSay(\"Link failed: \" + gPart + \" (is the part modifiable?)\");\n            ++gErr;\n        }\n    }\n    else if(gStep == 2)\n    {\n        llOwnerSay(\"Rez failed or too far: \" + gPart);\n        ++gErr;\n    }\n    else if(gStep == 1)\n    {\n        llOwnerSay(\"No answer to the link permission request.\");\n        ++gErr;\n    }\n\n    gStep = 0;\n    gWait = FALSE;\n}\n\n\nHandleLine(string raw)\n{\n    raw = Trim(raw);\n\n    if(raw == \"\" || llGetSubString(raw, 0, 0) == \"#\")\n        return;\n\n    if(DEBUG)\n        llOwnerSay(\"> \" + raw);\n\n    list f = llParseStringKeepNulls(raw, [\"|\"], []);\n    integer n = llGetListLength(f);\n    integer i;\n    for(i = 0; i < n; ++i)\n        f = llListReplaceList(f, [Trim(llList2String(f, i))], i, i);\n\n    string cmd = llToUpper(llList2String(f, 0));\n\n    if(cmd == \"SET\")\n    {\n        SetVar(llList2String(f, 1), llList2String(f, 2));\n        ++gOk;\n        return;\n    }\n\n    if(cmd == \"LIST\")\n    {\n        integer cnt = llGetNumberOfPrims();\n        integer k;\n        for(k = 1; k <= cnt; ++k)\n            llOwnerSay((string)k + \" | \" + llGetLinkName(k) + \" | faces: \" + (string)llGetLinkNumberOfSides(k));\n        ++gOk;\n        return;\n    }\n\n    if(cmd == \"LINK\")\n    {\n        string pn = llList2String(f, 1);\n\n        if(llGetListLength(FindLinks(pn)) > 0)\n        {\n            llOwnerSay(\"Already linked, skipped: \" + pn);\n            return;\n        }\n        if(!NeedPerm(raw))\n            return;\n\n        LinkPart(pn, (vector)llList2String(f, 2), (rotation)llList2String(f, 3));\n        return;\n    }\n\n    if(cmd == \"UNLINK\")\n    {\n        if(!NeedPerm(raw))\n            return;\n\n        UnlinkPart(llList2String(f, 1));\n        ++gOk;\n        return;\n    }\n\n    string sMat   = \"\";\n    string sBase  = \"\";\n    string sNorm  = \"\";\n    string sOrm   = \"\";\n    string sEmi   = \"\";\n    string sTint  = \"\";\n    string sEtint = \"\";\n    string sBrep  = \"\";\n    string sNrep  = \"\";\n    string sOrep  = \"\";\n    string sErep  = \"\";\n    string sAlpha = \"\";\n    string sMode  = \"\";\n    string sMet   = \"\";\n    string sRough = \"\";\n\n    if(cmd == \"MAT\")\n    {\n        sMat = Subst(llList2String(f, 3));\n    }\n    else if(cmd == \"TEX\")\n    {\n        sBase = Subst(llList2String(f, 3));\n        sNorm = Subst(llList2String(f, 4));\n        sOrm  = Subst(llList2String(f, 5));\n        sEmi  = Subst(llList2String(f, 6));\n    }\n    else if(cmd == \"TINT\")\n    {\n        sTint  = Subst(llList2String(f, 3));\n        sEtint = Subst(llList2String(f, 4));\n    }\n    else if(cmd == \"PBR\")\n    {\n        for(i = 3; i < n; ++i)\n        {\n            string cell = llList2String(f, i);\n            integer eq = llSubStringIndex(cell, \"=\");\n\n            if(eq > 0)\n            {\n                string pk = llToLower(Trim(llGetSubString(cell, 0, eq - 1)));\n                string pv = Subst(Trim(llGetSubString(cell, eq + 1, -1)));\n\n                if(pk == \"mat\")           sMat   = pv;\n                else if(pk == \"base\")     sBase  = pv;\n                else if(pk == \"normal\")   sNorm  = pv;\n                else if(pk == \"orm\")      sOrm   = pv;\n                else if(pk == \"emissive\") sEmi   = pv;\n                else if(pk == \"tint\")     sTint  = pv;\n                else if(pk == \"etint\")    sEtint = pv;\n                else if(pk == \"brep\")     sBrep  = pv;\n                else if(pk == \"nrep\")     sNrep  = pv;\n                else if(pk == \"orep\")     sOrep  = pv;\n                else if(pk == \"erep\")     sErep  = pv;\n                else if(pk == \"alpha\")    sAlpha = pv;\n                else if(pk == \"mode\")     sMode  = pv;\n                else if(pk == \"metallic\")  sMet   = pv;\n                else if(pk == \"roughness\") sRough = pv;\n                else\n                {\n                    llOwnerSay(\"Unknown key '\" + pk + \"' in: \" + raw);\n                    ++gErr;\n                }\n            }\n            else if(cell != \"\")\n            {\n                llOwnerSay(\"Expected key=value, got '\" + cell + \"' in: \" + raw);\n                ++gErr;\n            }\n        }\n    }\n    else if(cmd != \"DUMP\")\n    {\n        llOwnerSay(\"Unknown command: \" + raw);\n        ++gErr;\n        return;\n    }\n\n    list names  = llParseString2List(llList2String(f, 1), [\",\"], []);\n    list tokens = ParseFaceTokens(Subst(llList2String(f, 2)));\n    integer nn  = llGetListLength(names);\n    integer a;\n\n    for(a = 0; a < nn; ++a)\n    {\n        string primName = Trim(llList2String(names, a));\n        list links = FindLinks(primName);\n\n        if(llGetListLength(links) == 0)\n        {\n            llOwnerSay(\"Missing prim: \" + primName);\n            ++gErr;\n        }\n        else\n        {\n            integer b;\n            for(b = 0; b < llGetListLength(links); ++b)\n            {\n                integer link = llList2Integer(links, b);\n                list faces = ExpandFaces(link, tokens);\n\n                integer c;\n                for(c = 0; c < llGetListLength(faces); ++c)\n                {\n                    integer fc = llList2Integer(faces, c);\n\n                    if(cmd == \"DUMP\")\n                        DumpFace(link, fc);\n                    else\n                        ApplyPBR(link, fc, sMat, sBase, sNorm, sOrm, sEmi, sTint, sEtint,\n                                 sBrep, sNrep, sOrep, sErep, sAlpha, sMode, sMet, sRough);\n                }\n            }\n        }\n    }\n\n    ++gOk;\n}\n\nStartRead()\n{\n    if(gBusy)\n        return;\n\n    gBusy = TRUE;\n    gLine = 0;\n    gVars = [];\n\n    llOwnerSay(\"Applying notecard '\" + NOTE + \"'...\");\n    gQuery = llGetNotecardLine(NOTE, gLine);\n}\n\n\nFinish()\n{\n    llOwnerSay(\"Done. Lines applied: \" + (string)gOk + \", errors: \" + (string)gErr);\n\n    integer pn = llGetListLength(gParts);\n    integer pi;\n    for(pi = 0; pi < pn; ++pi)\n    {\n        if(llGetInventoryType(llList2String(gParts, pi)) == INVENTORY_OBJECT)\n            llRemoveInventory(llList2String(gParts, pi));\n    }\n    gParts = [];\n\n    if(CLEAN_NOTE)\n        llRemoveInventory(NOTE);\n\n    if(CLEAN_SELF)\n        llRemoveInventory(llGetScriptName());\n\n    gBusy = FALSE;\n}\n\n\nPump()\n{\n    integer n = llGetListLength(DATA);\n\n    while(!gWait && gIdx < n)\n    {\n        HandleLine(llList2String(DATA, gIdx));\n        ++gIdx;\n    }\n\n    if(gWait)\n        return;\n\n    if(llGetInventoryType(NOTE) == INVENTORY_NOTECARD)\n        StartRead();\n    else\n        Finish();\n}\n\n\nResume()\n{\n    if(gBusy)\n        gQuery = llGetNotecardLine(NOTE, gLine);\n    else\n        Pump();\n}\n\n\nGo()\n{\n    if(gBusy || gDone)\n        return;\n    gDone = TRUE;\n\n    gOk   = 0;\n    gErr  = 0;\n    gVars = [];\n\n    if(DEBUG)\n        llOwnerSay(\"Livery script started, \" + (string)llGetListLength(DATA) + \" lines, free memory \" + (string)llGetFreeMemory() + \" bytes.\");\n\n    Pump();\n}\n\n\ndefault\n{\n    state_entry()\n    {\n        gArmed = (llGetStartParameter() == START_KEY) || TEST_ANYWHERE;\n\n        // Not loaded by the loader (e.g. sitting in the box): stay completely inert\n        if(gArmed)\n            Go();\n    }\n\n    on_rez(integer start_param)\n    {\n        if(start_param == START_KEY)\n        {\n            gArmed = TRUE;\n            Go();\n        }\n    }\n\n    object_rez(key id)\n    {\n        if(gStep == 2)\n        {\n            gRezKey = id;\n            gStep   = 3;\n            llSetTimerEvent(0.5);\n        }\n    }\n\n    run_time_permissions(integer perm)\n    {\n        if(gStep != 1)\n            return;\n\n        llSetTimerEvent(0.0);\n        gStep = 0;\n        gWait = FALSE;\n\n        if(perm & PERMISSION_CHANGE_LINKS)\n        {\n            gPerm = TRUE;\n            HandleLine(gPend);\n            if(!gWait)\n                Resume();\n        }\n        else\n        {\n            llOwnerSay(\"Permission to change links was denied.\");\n            ++gErr;\n            Resume();\n        }\n    }\n\n    timer()\n    {\n        LinkTick();\n        if(!gWait)\n            Resume();\n    }\n\n    dataserver(key query, string data)\n    {\n        if(query != gQuery)\n            return;\n\n        if(data == EOF)\n        {\n            Finish();\n            return;\n        }\n\n        HandleLine(data);\n\n        ++gLine;\n        if(!gWait)\n            gQuery = llGetNotecardLine(NOTE, gLine);\n    }\n}\n";
 const q=s=>s.replace(/\\/g,"\\\\").replace(/"/g,'\\"');
 const scriptText=L=>TPL.replace("@@NUMS@@",L.some(x=>/[|,]\s*#\d/.test(x))?"TRUE":"FALSE").replace("@@DATA@@",L.map(x=>'    "'+q(x)+'"').join(",\n"));
-const blank=()=>({prim:"",faces:"ALL",note:"",m:false,mat:"",t:false,base:"",normal:"",orm:"",emissive:"",ti:false,tint:"#FFFFFF",etint:"",mr:false,metallic:"",roughness:"",brep:"",nrep:"",orep:"",erep:"",alpha:"",mode:""});
+const blank=()=>({prim:"",faces:"ALL",note:"",g:"",m:false,mat:"",t:false,base:"",normal:"",orm:"",emissive:"",ti:false,tint:"#FFFFFF",etint:"",mr:false,metallic:"",roughness:"",brep:"",nrep:"",orep:"",erep:"",alpha:"",mode:""});
+const BAKE=["m","mat","t","base","normal","orm","emissive","ti","tint","etint","mr","metallic","roughness","brep","nrep","orep","erep","alpha","mode"];
+const TOG={mat:"m",base:"t",normal:"t",orm:"t",emissive:"t",tint:"ti",metallic:"mr",roughness:"mr"};
+const own=(r,k)=>(TOG[k]?r[TOG[k]]:true)&&r[k]!==""&&r[k]!=null;
+function merged(r){
+  const g=groups.find(x=>x.id==r.g);if(!g)return r;
+  const m=Object.assign({},g,{prim:r.prim,faces:r.faces,note:r.note,g:r.g});
+  ["mat","base","normal","orm","emissive","tint","etint","metallic","roughness","brep","nrep","orep","erep","alpha","mode"].forEach(k=>{if(own(r,k)){m[k]=r[k];if(TOG[k])m[TOG[k]]=true}});
+  return m;
+}
+const ordered=()=>groups.flatMap(g=>rows.filter(r=>r.g==g.id)).concat(rows.filter(r=>!groups.some(g=>g.id==r.g)));
+const objOf=row=>row.classList.contains("grp")?groups[+row.dataset.gi]:rows[+row.dataset.i];
 const UU=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const s2l=c=>c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4);
 const l2s=c=>c<=.0031308?c*12.92:1.055*Math.pow(c,1/2.4)-.055;
@@ -273,7 +307,7 @@ function parse(text){
 
 function gen(part="all"){
   const L=[];
-  rows.forEach(r=>{
+  ordered().forEach(r0=>{const r=merged(r0);
     if(!r.prim.trim())return;
     const c=[];
     if(r.m&&r.mat)c.push("mat="+r.mat);
@@ -301,34 +335,47 @@ function update(){
   $("#out").value=outMode=="sc"?scriptText(L):outMode=="tn"?"# Tint notecard for the livery script. Name this notecard: skin\n# Change the #RRGGBB colors to retint, then touch the applier box again.\n"+L.join("\n"):"# Notecard name: skin\n# Order matters: lines run top to bottom\n"+L.join("\n");
   const mx=L.reduce((a,x)=>Math.max(a,x.length),0);
   $("#stat").textContent=L.length+" lines, longest "+mx+" characters"+(mx>250&&outMode!="sc"?" (too long, shorten it)":"");
-  try{localStorage.setItem("ipab",JSON.stringify(rows));localStorage.setItem("ipparts",JSON.stringify(parts))}catch(e){}
+  try{localStorage.setItem("ipab",JSON.stringify(rows));localStorage.setItem("ipparts",JSON.stringify(parts));localStorage.setItem("ipgroups",JSON.stringify(groups))}catch(e){}
 }
 
-function rowHTML(r,i){
+function rowHTML(r,i,mode){
   const t=(k,ph,cls="")=>`<input data-k="${k}" class="${cls}${cls=="u"&&r[k]&&!UU.test(r[k])?" bad":""}" value="${esc(r[k])}" placeholder="${ph}">`;
   const ck=k=>`<input type="checkbox" data-k="${k}"${r[k]?" checked":""}>`;
   const sl=(k,n)=>`<div class="sl"><span>${n}</span><input type="range" min="0" max="1" step="0.01" data-k="${k}" value="${r[k]===""?0:esc(r[k])}"><input class="num" data-k="${k}" value="${esc(r[k])}" placeholder="0-1"></div>`;
   const fo=["ALL","0","1","2","3","4","5","6","7"];if(!fo.includes(r.faces))fo.push(r.faces);
   const fs=`<select data-k="faces" title="Face">${fo.map(f=>`<option${f==r.faces?" selected":""}>${esc(f)}</option>`).join("")}</select>`;
-  return `<div class="row" data-i="${i}">
-<div class="top">${t("prim","Prim name(s) or #link number")}${fs}<button data-act="dup" title="Duplicate">⧉</button><button data-act="del" title="Delete">✕</button></div>
-${r.note?`<div class="lin">${esc(r.note)}</div>`:""}
-<div class="secs"><div class="sec${r.m?"":" off"}"><label>${ck("m")} Material</label><div class="f">${t("mat","Material UUID","u")}</div></div>
-<div class="sec${r.t?"":" off"}"><label>${ck("t")} Textures</label><div class="f g4">${t("base","Base color UUID","u")}${t("normal","Normal UUID","u")}${t("orm","ORM UUID","u")}${t("emissive","Emissive UUID","u")}</div></div>
-<div class="sec${r.ti?"":" off"}"><label>${ck("ti")} Tint</label><div class="f tint"><input type="color" data-k="tint" value="${/^#[0-9a-f]{6}$/i.test(r.tint)?r.tint.toLowerCase():"#ffffff"}"><input class="hex" data-k="tint" value="${esc(r.tint)}" placeholder="#RRGGBB"><span class="lin">${linOf(r.tint)}</span></div></div>
-<div class="sec${r.mr?"":" off"}"><label>${ck("mr")} Shine</label><div class="f mrg">${sl("metallic","Metal")}${sl("roughness","Rough")}</div></div>
-</div><details><summary>More: emissive tint, repeats, alpha</summary><div class="g6"><div class="tint"><input type="color" data-k="etint" value="${/^#[0-9a-f]{6}$/i.test(r.etint)?r.etint.toLowerCase():"#000000"}"><input class="hex" data-k="etint" value="${esc(r.etint)}" placeholder="Emissive tint #RRGGBB"></div>${t("brep","Base repeats (200 or &lt;2,2,0&gt;)")}${t("nrep","Normal repeats")}${t("orep","ORM repeats")}${t("erep","Emissive repeats")}${t("alpha","Alpha (0.0 to 1.0)")}<select data-k="mode"><option value="">Alpha mode: unchanged</option>${["OPAQUE","MASK","BLEND"].map(m=>`<option${r.mode==m?" selected":""}>${m}</option>`).join("")}</select></div></details>
+  const isG=mode=="g",gi=isG?null:groups.find(x=>x.id==r.g);
+  const gx=isG?groups.indexOf(r):(gi?groups.indexOf(gi):-1),gc=gx>=0?GC[gx%GC.length]:"";
+  const gph=(k,d)=>gi&&gi[k]?esc(gi[k]):d;
+  const gOn=(on,has)=>!on&&has?" inh":"";
+  const gsel=groups.length?`<select data-k="g" title="Group"><option value="">No group</option>${groups.map(g=>`<option value="${g.id}"${r.g==g.id?" selected":""}>${esc(g.name)}</option>`).join("")}</select>`:"";
+  const rst=gi?`<button data-act="reset" title="Reset to the group values">⟲</button>`:"";
+  const cols="auto 1fr 120px"+(groups.length?" 120px":"")+(gi?" auto":"")+" auto auto";
+  const head=isG?`<div class="top" style="grid-template-columns:auto 1fr${r.c?" auto":""} auto"><span class="no" title="Click to collapse or expand">G${i+1}</span><input data-k="name" value="${esc(r.name)}" placeholder="Group name">${r.c?`<span class="cnt">${rows.filter(x=>x.g==r.id).length} rows</span>`:""}<button data-act="delg" title="Delete group (its rows keep the values)">✕</button></div>`
+    :`<div class="top" style="grid-template-columns:${cols}"><span class="no" draggable="true" title="Drag onto a group or another row"></span>${t("prim","Prim name(s) or #link number")}${fs}${gsel}${rst}<button data-act="dup" title="Duplicate">⧉</button><button data-act="del" title="Delete">✕</button></div>`;
+  return `<div class="row${isG?" grp":""}"${isG?` data-gi="${i}"`:` data-i="${i}"`}${gi?` data-g="${gi.id}"`:""}${gc?` style="--gc:var(${gc})"`:""}>
+${head}
+${!isG&&r.note?`<div class="lin">${esc(r.note)}</div>`:""}
+${isG&&r.c?"":`<div class="secs"><div class="sec${r.m?"":" off"}${gOn(r.m,gi&&gi.m&&gi.mat)}"><label>${ck("m")} Material</label><div class="f">${t("mat",gph("mat","Material UUID"),"u")}</div></div>
+<div class="sec${r.t?"":" off"}${gOn(r.t,gi&&gi.t&&(gi.base||gi.normal||gi.orm||gi.emissive))}"><label>${ck("t")} Textures</label><div class="f g4">${t("base",gph("base","Base color UUID"),"u")}${t("normal",gph("normal","Normal UUID"),"u")}${t("orm",gph("orm","ORM UUID"),"u")}${t("emissive",gph("emissive","Emissive UUID"),"u")}</div></div>
+<div class="sec${r.ti?"":" off"}${gOn(r.ti,gi&&gi.ti&&gi.tint)}"><label>${ck("ti")} Tint</label><div class="f tint"><input type="color" data-k="tint" value="${/^#[0-9a-f]{6}$/i.test(r.tint)?r.tint.toLowerCase():"#ffffff"}"><input class="hex" data-k="tint" value="${esc(r.tint)}" placeholder="#RRGGBB"><span class="lin">${linOf(r.tint)}</span></div></div>
+<div class="sec${r.mr?"":" off"}${gOn(r.mr,gi&&gi.mr&&(gi.metallic!==""||gi.roughness!==""))}"><label>${ck("mr")} Shine</label><div class="f mrg">${sl("metallic","Metal")}${sl("roughness","Rough")}</div></div>
+</div><details><summary>More: emissive tint, repeats, alpha</summary><div class="g6"><div class="tint"><input type="color" data-k="etint" value="${/^#[0-9a-f]{6}$/i.test(r.etint)?r.etint.toLowerCase():"#000000"}"><input class="hex" data-k="etint" value="${esc(r.etint)}" placeholder="Emissive tint #RRGGBB"></div>${t("brep","Base repeats (200 or &lt;2,2,0&gt;)")}${t("nrep","Normal repeats")}${t("orep","ORM repeats")}${t("erep","Emissive repeats")}${t("alpha","Alpha (0.0 to 1.0)")}<select data-k="mode"><option value="">Alpha mode: unchanged</option>${["OPAQUE","MASK","BLEND"].map(m=>`<option${r.mode==m?" selected":""}>${m}</option>`).join("")}</select></div></details>`}
 </div>`;
 }
 
 function render(){
-  $("#rows").innerHTML=rows.map(rowHTML).join("");
+  let h='<div class="zone">Drop here: no group</div>';
+  groups.forEach((g,gi)=>{h+=rowHTML(g,gi,"g");if(!g.c)rows.forEach((r,i)=>{if(r.g==g.id)h+=rowHTML(r,i)})});
+  rows.forEach((r,i)=>{if(!groups.some(g=>g.id==r.g))h+=rowHTML(r,i)});
+  $("#rows").innerHTML=h;
   update();
 }
 
 $("#rows").addEventListener("input",e=>{
   const el=e.target,row=el.closest(".row"); if(!row||!el.dataset.k)return;
-  const r=rows[+row.dataset.i],k=el.dataset.k;
+  const r=objOf(row),k=el.dataset.k;
+  if(k=="g"){r.g=el.value;render();return}
   if(el.type=="checkbox"){r[k]=el.checked;el.closest(".sec").classList.toggle("off",!el.checked)}
   else{
     let v=el.value; if(k=="tint"||k=="etint")v=v.toUpperCase();
@@ -349,12 +396,35 @@ $("#rows").addEventListener("input",e=>{
   update();
 });
 $("#rows").addEventListener("click",e=>{
+  const nn=e.target.closest(".grp .no");if(nn){const g=groups[+nn.closest(".row").dataset.gi];g.c=!g.c;render();return}
   const b=e.target.closest("button"); if(!b)return;
-  const i=+b.closest(".row").dataset.i;
-  if(b.dataset.act=="del")rows.splice(i,1);
-  if(b.dataset.act=="dup")rows.splice(i+1,0,JSON.parse(JSON.stringify(rows[i])));
+  const row=b.closest(".row"),act=b.dataset.act;
+  if(act=="delg"){const gi=+row.dataset.gi,g=groups[gi];
+    rows.forEach(r=>{if(r.g==g.id){const m=merged(r);BAKE.forEach(k=>r[k]=m[k]);r.g=""}});groups.splice(gi,1)}
+  else{const i=+row.dataset.i;
+    if(act=="del")rows.splice(i,1);
+    if(act=="dup")rows.splice(i+1,0,JSON.parse(JSON.stringify(rows[i])));
+    if(act=="reset"){const z=blank();BAKE.forEach(k=>rows[i][k]=z[k])}}
   render();
 });
+$("#rows").addEventListener("change",e=>{if(e.target.dataset&&e.target.dataset.k=="name")render()});
+$("#addG").onclick=()=>{groups.push(Object.assign(blank(),{id:"g"+Date.now().toString(36)+Math.floor(Math.random()*1e3),name:"Group "+(groups.length+1)}));render()};
+let dragI=null;
+const RE=$("#rows"),clearOver=k=>RE.querySelectorAll(".over").forEach(x=>x!==k&&x.classList.remove("over"));
+RE.addEventListener("dragstart",e=>{const n=e.target.closest&&e.target.closest(".no");if(!n||!n.draggable)return;
+  dragI=+n.closest(".row").dataset.i;e.dataTransfer.effectAllowed="move";e.dataTransfer.setData("text/plain",String(dragI));RE.classList.add("dragging")});
+RE.addEventListener("dragend",()=>{dragI=null;RE.classList.remove("dragging");clearOver()});
+RE.addEventListener("dragover",e=>{if(dragI===null)return;const t=e.target.closest(".row,.zone");if(!t)return;e.preventDefault();clearOver(t);t.classList.add("over")});
+RE.addEventListener("drop",e=>{if(dragI===null)return;const t=e.target.closest(".row,.zone");if(!t)return;e.preventDefault();
+  const r=rows[dragI],zone=t.classList.contains("zone"),grp=t.classList.contains("grp");
+  const X=zone||grp?null:rows[+t.dataset.i];
+  if(X!==r){
+    rows.splice(dragI,1);
+    if(zone){r.g="";rows.push(r)}
+    else if(grp){const g=groups[+t.dataset.gi];r.g=g.id;const f=rows.findIndex(x=>x.g==g.id);if(f<0)rows.push(r);else rows.splice(f,0,r)}
+    else{r.g=X.g;rows.splice(rows.indexOf(X),0,r)}
+  }
+  dragI=null;RE.classList.remove("dragging");render()});
 const INFO={nc:"",sc:"Livery script: holds the UUIDs, settings and default tints, so it also works on its own. Name it “[IP] reader”, set it to no-modify and put it in the applier box. A notecard named skin next to it (for example the “Tint notecard”) overrides whatever it contains. Keep this text private.",tn:"Tint notecard for the livery script: only the colors. Name it “skin” and keep it editable, so customers can retint."};
 function setMode(m){outMode=m;
   [["nc","#mNc"],["sc","#mSc"],["tn","#mTn"]].forEach(([k,id])=>$(id).classList.toggle("on",k==m));
@@ -435,7 +505,7 @@ $("#addL").onclick=()=>{parts.push({type:"LINK",name:"",pos:"",rot:""});renderPa
 $("#addU").onclick=()=>{parts.push({type:"UNLINK",name:"",pos:"",rot:""});renderParts()};
 $("#pimpR").onclick=()=>{parts=parseParts($("#pimp").value);ensureRows();render();renderParts()};
 $("#pimpA").onclick=()=>{parts=parts.concat(parseParts($("#pimp").value));ensureRows();render();renderParts()};
-const doImp=app=>{const x=importAny($("#imp").value);rows=app?rows.concat(x.rows):x.rows;if(x.parts&&x.parts.length){parts=app?parts.concat(x.parts):x.parts;renderParts()}ensureRows();if(!rows.length)rows=[blank()];render();$("#impmsg").textContent=x.msg};
+const doImp=app=>{const x=importAny($("#imp").value);rows=app?rows.concat(x.rows):x.rows;if(!app)groups=[];if(x.parts&&x.parts.length){parts=app?parts.concat(x.parts):x.parts;renderParts()}ensureRows();if(!rows.length)rows=[blank()];render();$("#impmsg").textContent=x.msg};
 $("#impR").onclick=()=>doImp(false);$("#impA").onclick=()=>doImp(true);
 $("#copy").onclick=async()=>{
   const t=$("#out");
@@ -444,12 +514,13 @@ $("#copy").onclick=async()=>{
 };
 
 const CAT0="";
-function parseCat(t){const c={};let cur=null;
+function parseCat(t){const c={};let cur=null,grp="";
   t.split(/\r?\n/).forEach(raw=>{const l=raw.trim();if(!l)return;
-    const m=l.match(/^\[(.+)\]$/);if(m){cur=c[m[1].trim()]=[];return}
+    const m=l.match(/^\[(.+)\]$/);if(m){cur=c[m[1].trim()]=[];grp="";return}
+    if(l[0]=="@"){grp=l.slice(1).trim();return}
     const i=l.indexOf("=");if(i<1||!cur)return;
     const [f,...n]=l.slice(i+1).split("#");
-    cur.push({prim:l.slice(0,i).trim(),faces:(f.trim()||"ALL").toUpperCase(),note:n.join("#").trim()});
+    cur.push({prim:l.slice(0,i).trim(),faces:(f.trim()||"ALL").toUpperCase(),note:n.join("#").trim(),grp});
   });
   return c;
 }
@@ -458,10 +529,10 @@ function setCat(t,save){
   cat=parseCat(t);$("#cat").value=t;
   if(save)try{localStorage.setItem("ipcat",t)}catch(e){}
   const cb=$("#cars");cb.innerHTML="";
-  Object.keys(cat).forEach(n=>{const b=document.createElement("button");b.textContent=n;b.onclick=()=>{rows=cat[n].map(x=>Object.assign(blank(),x));render()};cb.appendChild(b)});
-  const eb=document.createElement("button");eb.textContent="Start empty";eb.onclick=()=>{rows=[blank()];render()};cb.appendChild(eb);
+  Object.keys(cat).forEach(n=>{const b=document.createElement("button");b.textContent=n;b.onclick=()=>{loadCar(n)};cb.appendChild(b)});
+  const eb=document.createElement("button");eb.textContent="Start empty";eb.onclick=()=>{rows=[blank()];groups=[];render()};cb.appendChild(eb);
 }
-function catToText(){return Object.keys(cat).map(n=>"["+n+"]\n"+cat[n].map(x=>x.prim+" = "+x.faces+(x.note?" # "+x.note:"")).join("\n")).join("\n\n")}
+function catToText(){return Object.keys(cat).map(n=>{let cur="";return "["+n+"]\n"+cat[n].map(x=>{const g=x.grp||"";const h=g!==cur?(cur=g,"@ "+g+"\n"):"";return h+x.prim+" = "+x.faces+(x.note?" # "+x.note:"")}).join("\n")}).join("\n\n")}
 $("#catF").onclick=()=>$("#catFile").click();
 $("#catFile").onchange=async e=>{
   const add={};
@@ -474,6 +545,38 @@ $("#catFile").onchange=async e=>{
   setCat(catToText(),false);
   e.target.value="";
 };
+const newId=i=>"g"+Date.now().toString(36)+i+Math.floor(Math.random()*1e3);
+function loadCar(n){
+  const names=[...new Set(cat[n].map(x=>x.grp).filter(Boolean))];
+  groups=names.map((nm,i)=>Object.assign(blank(),{id:newId(i),name:nm}));
+  rows=cat[n].map(x=>Object.assign(blank(),{prim:x.prim,faces:x.faces,note:x.note,g:x.grp?groups[names.indexOf(x.grp)].id:""}));
+  $("#carName").value=n;render();
+}
+function carText(){
+  const L=["["+($("#carName").value.trim()||"My car")+"]"];let cur="";
+  ordered().filter(r=>r.prim.trim()).forEach(r=>{
+    const g=groups.find(x=>x.id==r.g),gn=g?g.name:"";
+    if(gn!==cur){L.push("@ "+gn);cur=gn}
+    L.push(r.prim.trim()+" = "+(r.faces||"ALL")+(r.note?" # "+r.note:""));
+  });
+  return L.join("\n")+"\n";
+}
+const fileName=ext=>($("#carName").value.trim()||"my car").replace(/[^\w\-. ]+/g,"").replace(/\s+/g,"_")+ext;
+function dl(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+const prjText=()=>JSON.stringify({v:1,name:$("#carName").value,rows,groups,parts},null,1);
+function prjLoad(text){
+  const d=JSON.parse(text);
+  rows=(d.rows||[]).map(r=>Object.assign(blank(),r));
+  groups=(d.groups||[]).map(g=>Object.assign(blank(),g));
+  parts=d.parts||[];
+  if(!rows.length)rows=[blank()];
+  $("#carName").value=d.name||"";render();renderParts();
+}
+$("#carCopy").onclick=async()=>{const t=carText();try{await navigator.clipboard.writeText(t)}catch(e){$("#cat").value=t}};
+$("#carSave").onclick=()=>dl(fileName(".txt"),carText(),"text/plain");
+$("#prjSave").onclick=()=>dl(fileName(".json"),prjText(),"application/json");
+$("#prjLoad").onclick=()=>$("#prjFile").click();
+$("#prjFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{prjLoad(await f.text())}catch(err){$("#impmsg").textContent="Could not read the project file."}e.target.value=""};
 $("#catA").onclick=()=>setCat($("#cat").value,false);
 $("#catC").onclick=async()=>{const t=$("#cat");try{await navigator.clipboard.writeText(t.value)}catch(e){t.select();document.execCommand("copy")}};
 async function getText(u){
@@ -504,6 +607,7 @@ loadCars();
 try{const s=localStorage.getItem("ipab");if(s)rows=JSON.parse(s).map(r=>Object.assign(blank(),r))}catch(e){}
 if(!rows.length)rows=[blank()];
 try{const s=localStorage.getItem("ipparts");if(s)parts=JSON.parse(s)}catch(e){}
+try{const s=localStorage.getItem("ipgroups");if(s)groups=JSON.parse(s).map(g=>Object.assign(blank(),g))}catch(e){}
 render();
 renderParts();
 setMode(outMode);
