@@ -1,4 +1,4 @@
-[My car]
+[Rotary-7 FB]
 @ Main Body
 body = 3 # body // ボディ
 body front = ALL # body front // フロントボディ
