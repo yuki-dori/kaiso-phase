@@ -1,20 +1,27 @@
-[Rotary-7 FB]
+[My car]
+@ Main Body
 body = 3 # body // ボディ
 body front = ALL # body front // フロントボディ
 hood = 2 # hood // ボンネット
 poplight_l, poplight_r = 2 # pop up lights // ポップアップライト
 driver = 1 # body paint // ボディリバリー
 passenger = 5 # body paint // ボディリバリー
-driver = 4 # interior fabric // 内装の布地
-passenger = 0 # interior fabric // 内装の布地
-seat passenger, seat driver =  2 # seat fabric // シートの布地
+@ Bodykit
 front bumper, rear bumper = ALL # bumpers // バンパー
 front bodykit, rear bodykit = ALL # bodykits // ボディキット
 side bodykit = ALL // サイドステップ
 front skid = ALL // フロントスキッドプレート
+@ Interior Fabric
+driver = 4 # interior fabric // 内装の布地
+passenger = 0 # interior fabric // 内装の布地
+seat passenger, seat driver = 2 # seat fabric // シートの布地
+@ Grills
 grillupper = ALL // アッパーグリル
 grilllower = ALL // ロアグリル
+@ Moldings
 passmolding, drivmolding = ALL # door moldings // ドアモール
 frontsidemolding = ALL // フロントドアモール
 rearsidemolding = ALL // リアドアモール
+@ 
 UMW - Mk1 V2 (y) R, UMW - Mk1 V2 (y) BackR, UMW - Mk1 V2 (y), UMW - Mk1 V2 (y) Back = 6 # wheel logo // ホイールのロゴ
+
