@@ -1,7 +1,7 @@
 [Zenki-86]
-body = 1 # main-body
-bumper = 5 # bumper front
-bumperback = 2 # bumper back
-trunk = 0 # trunk
-driver, passenger = 3 # doors
-popupR, popupL, hood = 1 # pop up lights and hood
+body = 1 # main-body // ボディ
+bumper = 5 # bumper front // フロントバンパー
+bumperback = 2 # bumper back // リアバンパー
+trunk = 0 # trunk // トランク
+driver, passenger = 3 # doors // ドア
+popupR, popupL, hood = 1 # pop up lights and hood // ポップアップライトとボンネット
